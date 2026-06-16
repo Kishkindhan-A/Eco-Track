@@ -1,0 +1,30 @@
+# ─── Dependencies ────────────────────
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ─── Database ────────────────────────
+*.db
+*.sqlite3
+
+# ─── Environment ─────────────────────
+.env
+.env.local
+
+# ─── IDE ─────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── OS ──────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Logs ────────────────────────────
+*.log

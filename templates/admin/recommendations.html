@@ -1,0 +1,111 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Recommendations{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <h1><i class="ri-lightbulb-flash-line"></i> Recommendations</h1>
+    <p>Manage eco-friendly tips and suggestions</p>
+</div>
+
+<!-- Add New -->
+<div class="card" style="margin-bottom: var(--space-xl);">
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Add Recommendation</h3>
+    <form method="POST" action="{{ url_for('admin.recommendations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-form-grid">
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" name="category" required>
+                    <option value="transport">Transport</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="food">Food</option>
+                    <option value="waste">Waste</option>
+                    <option value="shopping">Shopping</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-input" name="title" placeholder="e.g., Use public transport" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Savings (kg CO₂/month)</label>
+                <input type="number" class="form-input" name="potential_savings_kg" step="0.1" value="5">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Difficulty</label>
+                <select class="form-select" name="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-input" name="description" placeholder="Detailed description of the recommendation" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Icon (emoji)</label>
+                <input type="text" class="form-input" name="icon" value="🌿" style="width: 80px;">
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary"><i class="ri-add-line"></i> Add</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- List -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="ri-list-check-2"></i> All Recommendations</h3>
+        <span class="status-badge badge-category">{{ recommendations|length }} total</span>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>Icon</th><th>Title</th><th>Category</th><th>Savings</th><th>Difficulty</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for rec in recommendations %}
+                <tr>
+                    <td>{{ rec.icon }}</td>
+                    <td><strong>{{ rec.title }}</strong><br><span style="color:var(--text-tertiary);font-size:0.8rem;">{{ rec.description[:60] }}{% if rec.description|length > 60 %}...{% endif %}</span></td>
+                    <td><span class="status-badge badge-category">{{ rec.category }}</span></td>
+                    <td>{{ rec.potential_savings_kg }} kg</td>
+                    <td><span class="rec-difficulty {{ rec.difficulty }}">{{ rec.difficulty }}</span></td>
+                    <td>
+                        <div class="admin-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="toggleEdit('rec-{{ rec.id }}')" title="Edit"><i class="ri-edit-line"></i></button>
+                            <form method="POST" action="{{ url_for('admin.delete_recommendation', rec_id=rec.id) }}" style="display:inline;" onsubmit="return confirm('Delete this recommendation?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="edit-row" id="rec-{{ rec.id }}" style="display: none;">
+                    <td colspan="6">
+                        <form method="POST" action="{{ url_for('admin.edit_recommendation', rec_id=rec.id) }}" class="admin-form-grid" style="padding: var(--space-sm) 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select class="form-select" name="category"><option value="transport" {% if rec.category=='transport' %}selected{% endif %}>Transport</option><option value="electricity" {% if rec.category=='electricity' %}selected{% endif %}>Electricity</option><option value="food" {% if rec.category=='food' %}selected{% endif %}>Food</option><option value="waste" {% if rec.category=='waste' %}selected{% endif %}>Waste</option><option value="shopping" {% if rec.category=='shopping' %}selected{% endif %}>Shopping</option></select>
+                            <input type="text" class="form-input" name="title" value="{{ rec.title }}">
+                            <input type="text" class="form-input" name="description" value="{{ rec.description }}">
+                            <input type="number" class="form-input" name="potential_savings_kg" value="{{ rec.potential_savings_kg }}" step="0.1">
+                            <select class="form-select" name="difficulty"><option value="easy" {% if rec.difficulty=='easy' %}selected{% endif %}>Easy</option><option value="medium" {% if rec.difficulty=='medium' %}selected{% endif %}>Medium</option><option value="hard" {% if rec.difficulty=='hard' %}selected{% endif %}>Hard</option></select>
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="ri-save-line"></i> Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleEdit(id) {
+    const row = document.getElementById(id);
+    row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-user-settings-line" style="color: var(--primary-400);"></i> Profile <span class="text-gradient">Settings</span></h1>
+        <p>Manage your account and view your eco achievements.</p>
+    </div>
+
+    <div class="profile-layout">
+        <div class="profile-sidebar animate-in">
+            <div class="card">
+                <div class="profile-avatar-large">{{ current_user.username[0]|upper }}</div>
+                <h3>{{ current_user.full_name or current_user.username }}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">@{{ current_user.username }}</p>
+                <p style="color: var(--text-tertiary); font-size: 0.8rem; margin-top: var(--space-xs);">
+                    <i class="ri-calendar-line"></i> Member since {{ current_user.created_at.strftime('%B %Y') }}
+                </p>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="stat-num">{{ current_user.eco_points }}</div>
+                        <div class="stat-lbl"><i class="ri-leaf-line"></i> Eco Points</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-num">{{ total_activities }}</div>
+                        <div class="stat-lbl"><i class="ri-list-check"></i> Activities</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-num">{{ total_carbon }}</div>
+                        <div class="stat-lbl"><i class="ri-cloud-line"></i> kg CO₂</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="stat-num">{{ completed_goals }}</div>
+                        <div class="stat-lbl"><i class="ri-trophy-line"></i> Goals Done</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: var(--space-lg);">
+                <h4 style="margin-bottom: var(--space-md);"><i class="ri-medal-line" style="color: var(--accent-400);"></i> Badges Earned</h4>
+                {% if badges %}
+                <div class="badges-grid">
+                    {% for badge in badges %}
+                    <div class="badge-item" title="{{ badge.description }}">
+                        <span class="badge-icon">{{ badge.icon }}</span>
+                        <span class="badge-name">{{ badge.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: var(--text-tertiary); font-size: 0.9rem;">No badges yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="animate-in">
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-edit-line"></i> Edit Profile</h3>
+                <form method="POST" action="{{ url_for('profile') }}" id="profile-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label class="form-label" for="profile-username"><i class="ri-at-line"></i> Username</label>
+                        <input type="text" class="form-input" id="profile-username" value="{{ current_user.username }}" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-email"><i class="ri-mail-line"></i> Email</label>
+                        <input type="email" class="form-input" id="profile-email" value="{{ current_user.email }}" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="full_name"><i class="ri-user-line"></i> Full Name</label>
+                        <input type="text" class="form-input" id="full_name" name="full_name" value="{{ current_user.full_name or '' }}" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="location"><i class="ri-map-pin-line"></i> Location</label>
+                        <input type="text" class="form-input" id="location" name="location" value="{{ current_user.location or '' }}" placeholder="e.g., Mumbai, India">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="save-profile-btn">
+                        <i class="ri-save-line"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-top: var(--space-lg);">
+                <h3 class="card-title" style="margin-bottom: var(--space-md);"><i class="ri-bar-chart-grouped-line" style="color: var(--info-400);"></i> Account Summary</h3>
+                <div class="tip-item">
+                    <span class="tip-icon"><i class="ri-mail-check-line"></i></span>
+                    <span class="tip-text">Email: {{ current_user.email }}</span>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-icon"><i class="ri-calendar-check-line"></i></span>
+                    <span class="tip-text">Joined: {{ current_user.created_at.strftime('%d %B %Y') }}</span>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-icon"><i class="ri-earth-line"></i></span>
+                    <span class="tip-text">Total CO₂ tracked: {{ total_carbon }} kg</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

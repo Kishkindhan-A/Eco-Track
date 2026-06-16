@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Carbon Calculator{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-calculator-line" style="color: var(--primary-400);"></i> Carbon <span class="text-gradient">Calculator</span></h1>
+        <p>Log your daily activities and see their carbon impact instantly.</p>
+    </div>
+
+    <div class="calculator-layout">
+        <div class="calc-form card animate-in">
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Log Activity</h3>
+
+            <div class="category-tabs" id="category-tabs">
+                <button class="category-tab active" data-category="transport" id="tab-transport"><i class="ri-car-line"></i> Transport</button>
+                <button class="category-tab" data-category="electricity" id="tab-electricity"><i class="ri-flashlight-line"></i> Electricity</button>
+                <button class="category-tab" data-category="food" id="tab-food"><i class="ri-restaurant-line"></i> Food</button>
+                <button class="category-tab" data-category="waste" id="tab-waste"><i class="ri-delete-bin-line"></i> Waste</button>
+                <button class="category-tab" data-category="shopping" id="tab-shopping"><i class="ri-shopping-bag-line"></i> Shopping</button>
+            </div>
+
+            <form id="calc-form">
+                <div class="form-group">
+                    <label class="form-label" for="activity_type"><i class="ri-list-check"></i> Activity Type</label>
+                    <select class="form-select" id="activity_type" required>
+                        <option value="">Select activity...</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="value"><i class="ri-hashtag"></i> Quantity</label>
+                        <input type="number" class="form-input" id="value" step="0.1" min="0" placeholder="e.g., 50" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="unit-display"><i class="ri-ruler-line"></i> Unit</label>
+                        <input type="text" class="form-input" id="unit-display" readonly placeholder="—" style="opacity: 0.7;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="activity-date"><i class="ri-calendar-line"></i> Date</label>
+                    <input type="date" class="form-input" id="activity-date">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="notes"><i class="ri-sticky-note-line"></i> Notes (optional)</label>
+                    <input type="text" class="form-input" id="notes" placeholder="e.g., Daily commute to office">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="calc-submit-btn">
+                    <i class="ri-add-line"></i> Calculate & Log
+                </button>
+            </form>
+
+            <div class="result-display" id="live-preview" style="margin-top: var(--space-lg); display: none;">
+                <div class="result-label">Estimated Emission</div>
+                <div class="result-value" id="preview-value">0.0</div>
+                <div class="result-unit">kg CO₂</div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card animate-in" id="result-card" style="display: none; margin-bottom: var(--space-lg);">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ri-checkbox-circle-line" style="color: var(--primary-400);"></i> Activity Logged!</h3>
+                </div>
+                <div class="result-display">
+                    <div class="result-value" id="result-carbon">0.0</div>
+                    <div class="result-unit">kg CO₂</div>
+                    <div class="result-label" id="result-label">—</div>
+                </div>
+                <div style="text-align: center; margin-top: var(--space-md);">
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Today's Total: <strong id="result-daily-total" style="color: var(--primary-400);">0.0</strong> kg CO₂
+                    </span>
+                </div>
+            </div>
+
+            <div class="card animate-in">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ri-file-list-3-line" style="color: var(--info-400);"></i> Recent Activities</h3>
+                </div>
+                <div class="activity-list" id="activity-list">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="ri-edit-line"></i></div>
+                        <p>No activities logged yet. Start tracking!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const FACTORS = {{ factors|safe }};
+const CATEGORY_ICONS = {
+    transport: '<i class="ri-car-line"></i>',
+    electricity: '<i class="ri-flashlight-line"></i>',
+    food: '<i class="ri-restaurant-line"></i>',
+    waste: '<i class="ri-delete-bin-line"></i>',
+    shopping: '<i class="ri-shopping-bag-line"></i>'
+};
+
+let currentCategory = 'transport';
+document.getElementById('activity-date').valueAsDate = new Date();
+
+document.querySelectorAll('.category-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.category;
+        populateActivityTypes(currentCategory);
+    });
+});
+
+function populateActivityTypes(category) {
+    const select = document.getElementById('activity_type');
+    select.innerHTML = '<option value="">Select activity...</option>';
+    const types = FACTORS[category] || {};
+    for (const [key, data] of Object.entries(types)) {
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = data.label;
+        option.dataset.unit = data.unit;
+        option.dataset.factor = data.factor;
+        select.appendChild(option);
+    }
+    document.getElementById('unit-display').value = '';
+    document.getElementById('live-preview').style.display = 'none';
+}
+
+document.getElementById('activity_type').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    if (selected && selected.dataset.unit) {
+        document.getElementById('unit-display').value = selected.dataset.unit;
+    }
+    updatePreview();
+});
+
+document.getElementById('value').addEventListener('input', updatePreview);
+
+function updatePreview() {
+    const select = document.getElementById('activity_type');
+    const selected = select.options[select.selectedIndex];
+    const value = parseFloat(document.getElementById('value').value) || 0;
+    const preview = document.getElementById('live-preview');
+    if (selected && selected.dataset.factor && value > 0) {
+        const emission = (value * parseFloat(selected.dataset.factor)).toFixed(2);
+        document.getElementById('preview-value').textContent = emission;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+document.getElementById('calc-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const activityType = document.getElementById('activity_type').value;
+    const value = parseFloat(document.getElementById('value').value);
+    const actDate = document.getElementById('activity-date').value;
+    const notes = document.getElementById('notes').value;
+    if (!activityType || !value) return;
+
+    const btn = document.getElementById('calc-submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Calculating...';
+
+    try {
+        const response = await fetch('/api/calculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: currentCategory, activity_type: activityType, value, date: actDate, notes })
+        });
+        const data = await response.json();
+        if (data.success) {
+            document.getElementById('result-card').style.display = 'block';
+            document.getElementById('result-carbon').textContent = data.carbon_kg.toFixed(2);
+            document.getElementById('result-label').textContent = `${data.label} • ${value} ${data.unit} × ${data.factor} kg CO₂/${data.unit}`;
+            document.getElementById('result-daily-total').textContent = data.daily_total;
+            document.getElementById('calc-form').reset();
+            document.getElementById('activity-date').valueAsDate = new Date();
+            document.getElementById('live-preview').style.display = 'none';
+            loadRecentActivities();
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+        }
+    } catch (err) {
+        alert('Network error. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ri-add-line"></i> Calculate & Log';
+    }
+});
+
+async function loadRecentActivities() {
+    try {
+        const response = await fetch('/api/activities/recent');
+        const activities = await response.json();
+        const list = document.getElementById('activity-list');
+        if (activities.length === 0) {
+            list.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ri-edit-line"></i></div><p>No activities logged yet. Start tracking!</p></div>`;
+            return;
+        }
+        list.innerHTML = activities.map(a => `
+            <div class="activity-item" id="activity-${a.id}">
+                <div class="activity-info">
+                    <span class="activity-category-icon">${CATEGORY_ICONS[a.category] || '<i class="ri-pushpin-line"></i>'}</span>
+                    <div class="activity-details">
+                        <h4>${a.activity_type.replace(/_/g, ' ')}</h4>
+                        <p>${a.value} ${a.unit} • ${a.date}${a.notes ? ' • ' + a.notes : ''}</p>
+                    </div>
+                </div>
+                <span class="activity-carbon">${a.carbon_kg.toFixed(2)} kg</span>
+                <button class="activity-delete" onclick="deleteActivity(${a.id})" title="Delete"><i class="ri-delete-bin-line"></i></button>
+            </div>
+        `).join('');
+    } catch (err) { console.error('Failed to load activities:', err); }
+}
+
+async function deleteActivity(id) {
+    if (!confirm('Delete this activity?')) return;
+    try {
+        const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' });
+        if (response.ok) document.getElementById(`activity-${id}`)?.remove();
+    } catch (err) { alert('Failed to delete activity.'); }
+}
+
+populateActivityTypes('transport');
+loadRecentActivities();
+</script>
+{% endblock %}

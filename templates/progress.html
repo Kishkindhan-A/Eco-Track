@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Progress Reports{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-line-chart-line" style="color: var(--primary-400);"></i> Progress <span class="text-gradient">Reports</span></h1>
+        <p>Visualize your carbon footprint trends over time.</p>
+    </div>
+
+    <div class="card animate-in" style="margin-bottom: var(--space-xl);">
+        <div class="card-header">
+            <h3 class="card-title"><i class="ri-calendar-line" style="color: var(--primary-400);"></i> Monthly Trend (Last 30 Days)</h3>
+        </div>
+        <div class="chart-container" style="height: 350px;">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-bar-chart-2-line" style="color: var(--info-400);"></i> Weekly Totals (3 Months)</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="weeklyAggChart"></canvas>
+            </div>
+        </div>
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Category Trends</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chartColors = {
+        green: { bg: 'rgba(16, 185, 129, 0.2)', border: 'rgba(16, 185, 129, 0.8)' },
+        blue: { bg: 'rgba(59, 130, 246, 0.2)', border: 'rgba(59, 130, 246, 0.8)' },
+        amber: { bg: 'rgba(245, 158, 11, 0.2)', border: 'rgba(245, 158, 11, 0.8)' },
+        red: { bg: 'rgba(239, 68, 68, 0.2)', border: 'rgba(239, 68, 68, 0.8)' },
+        purple: { bg: 'rgba(168, 85, 247, 0.2)', border: 'rgba(168, 85, 247, 0.8)' },
+    };
+    const defaultOpts = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+            x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 45 } }
+        }
+    };
+
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+        type: 'line',
+        data: { labels: {{ monthly_labels|safe }}, datasets: [{ label: 'Daily CO₂ (kg)', data: {{ monthly_data|safe }}, backgroundColor: chartColors.green.bg, borderColor: chartColors.green.border, borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6 }] },
+        options: { ...defaultOpts, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('weeklyAggChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: {{ weekly_labels|safe }}, datasets: [{ label: 'Weekly CO₂ (kg)', data: {{ weekly_data|safe }}, backgroundColor: chartColors.blue.bg, borderColor: chartColors.blue.border, borderWidth: 2, borderRadius: 6 }] },
+        options: { ...defaultOpts, plugins: { legend: { display: false } } }
+    });
+
+    const catTrend = {{ category_trend|safe }};
+    const trendLabels = {{ trend_labels|safe }};
+    new Chart(document.getElementById('categoryTrendChart').getContext('2d'), {
+        type: 'line',
+        data: { labels: trendLabels, datasets: [
+            { label: 'Transport', data: catTrend.transport, backgroundColor: chartColors.blue.bg, borderColor: chartColors.blue.border, borderWidth: 2, fill: true, tension: 0.4 },
+            { label: 'Electricity', data: catTrend.electricity, backgroundColor: chartColors.amber.bg, borderColor: chartColors.amber.border, borderWidth: 2, fill: true, tension: 0.4 },
+            { label: 'Food', data: catTrend.food, backgroundColor: chartColors.green.bg, borderColor: chartColors.green.border, borderWidth: 2, fill: true, tension: 0.4 },
+            { label: 'Waste', data: catTrend.waste, backgroundColor: chartColors.red.bg, borderColor: chartColors.red.border, borderWidth: 2, fill: true, tension: 0.4 },
+            { label: 'Shopping', data: catTrend.shopping, backgroundColor: chartColors.purple.bg, borderColor: chartColors.purple.border, borderWidth: 2, fill: true, tension: 0.4 },
+        ] },
+        options: { ...defaultOpts,
+            scales: { ...defaultOpts.scales, y: { ...defaultOpts.scales.y, stacked: true }, x: { ...defaultOpts.scales.x, ticks: { color: '#64748b', maxTicksLimit: 10, maxRotation: 45 } } },
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', usePointStyle: true, pointStyleWidth: 10, padding: 12 } } }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <h1><i class="ri-notification-3-line"></i> Notifications</h1>
+    <p>Send announcements and tips to all users</p>
+</div>
+
+<!-- Send Notification -->
+<div class="card" style="margin-bottom: var(--space-xl);">
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-send-plane-fill"></i> Send Notification</h3>
+    <form method="POST" action="{{ url_for('admin.notifications') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-input" name="title" placeholder="e.g., 🌍 Earth Day Challenge!" required>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Message</label>
+                <textarea class="form-input" name="message" rows="3" placeholder="Write your announcement..." required style="resize: vertical;"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Type</label>
+                <select class="form-select" name="type">
+                    <option value="announcement">📢 Announcement</option>
+                    <option value="tip">💡 Green Tip</option>
+                    <option value="reminder">⏰ Reminder</option>
+                    <option value="alert">🚨 Alert</option>
+                </select>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary"><i class="ri-send-plane-line"></i> Send to All Users</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Notification History -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="ri-history-line"></i> Sent Notifications</h3>
+        <span class="status-badge badge-category">{{ notifications|length }} total</span>
+    </div>
+
+    {% if notifications %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>Type</th><th>Title</th><th>Message</th><th>Sent By</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for n in notifications %}
+                <tr>
+                    <td>
+                        {% if n.type == 'announcement' %}<span class="status-badge badge-admin"><i class="ri-megaphone-line"></i></span>
+                        {% elif n.type == 'tip' %}<span class="status-badge badge-verified"><i class="ri-lightbulb-line"></i></span>
+                        {% elif n.type == 'reminder' %}<span class="status-badge badge-pending"><i class="ri-alarm-line"></i></span>
+                        {% else %}<span class="status-badge badge-suspended"><i class="ri-alarm-warning-line"></i></span>{% endif %}
+                    </td>
+                    <td><strong>{{ n.title }}</strong></td>
+                    <td style="max-width: 300px;">{{ n.message[:80] }}{% if n.message|length > 80 %}...{% endif %}</td>
+                    <td>{{ n.creator.username if n.creator else '—' }}</td>
+                    <td>{{ n.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.delete_notification', notif_id=n.id) }}" style="display:inline;" onsubmit="return confirm('Delete this notification?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No notifications sent yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

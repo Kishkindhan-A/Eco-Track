@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoTrack - Track, understand, and reduce your carbon footprint with personalized insights and AI-powered suggestions.">
+    <title>{% block title %}EcoTrack{% endblock %} | Carbon Footprint Tracker</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Remix Icon (professional icon library) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    {% if current_user.is_authenticated %}
+    <nav class="navbar" id="main-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('dashboard') }}" class="nav-logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EcoTrack" class="logo-img">
+                <span class="logo-text">EcoTrack</span>
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="ri-dashboard-3-line"></i> Dashboard
+                </a></li>
+                <li><a href="{{ url_for('calculator') }}" class="nav-link {% if request.endpoint == 'calculator' %}active{% endif %}">
+                    <i class="ri-calculator-line"></i> Calculator
+                </a></li>
+                <li><a href="{{ url_for('recommendations') }}" class="nav-link {% if request.endpoint == 'recommendations' %}active{% endif %}">
+                    <i class="ri-lightbulb-flash-line"></i> Tips
+                </a></li>
+                <li><a href="{{ url_for('progress') }}" class="nav-link {% if request.endpoint == 'progress' %}active{% endif %}">
+                    <i class="ri-line-chart-line"></i> Progress
+                </a></li>
+                <li><a href="{{ url_for('goals') }}" class="nav-link {% if request.endpoint == 'goals' %}active{% endif %}">
+                    <i class="ri-focus-3-line"></i> Goals
+                </a></li>
+                <li><a href="{{ url_for('leaderboard') }}" class="nav-link {% if request.endpoint == 'leaderboard' %}active{% endif %}">
+                    <i class="ri-trophy-line"></i> Board
+                </a></li>
+            </ul>
+
+            <div class="nav-user">
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-admin-badge" title="Admin Portal">
+                    <i class="ri-shield-star-line"></i> Admin
+                </a>
+                {% endif %}
+                <a href="{{ url_for('profile') }}" class="nav-profile" title="Profile">
+                    <span class="profile-avatar">{{ current_user.username[0]|upper }}</span>
+                    <span class="profile-points">{{ current_user.eco_points }} pts</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-logout" title="Logout"><i class="ri-shut-down-line"></i></a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" onclick="this.remove()">
+            {% if category == 'success' %}<i class="ri-checkbox-circle-fill"></i>
+            {% elif category == 'error' %}<i class="ri-error-warning-fill"></i>
+            {% else %}<i class="ri-information-fill"></i>{% endif %}
+            <span class="flash-text">{{ message }}</span>
+            <span class="flash-close">&times;</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content {% if not current_user.is_authenticated %}no-nav{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p><i class="ri-leaf-fill" style="color: var(--primary-400);"></i> EcoTrack &mdash; Making the planet greener, one step at a time.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Emission Factors{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <h1><i class="ri-flask-line"></i> Emission Factors</h1>
+    <p>Manage carbon emission calculation factors</p>
+</div>
+
+<!-- Add New Factor -->
+<div class="card" style="margin-bottom: var(--space-xl);">
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Add New Factor</h3>
+    <form method="POST" action="{{ url_for('admin.emission_factors') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-form-grid">
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" name="category" required>
+                    <option value="transport">Transport</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="food">Food</option>
+                    <option value="waste">Waste</option>
+                    <option value="shopping">Shopping</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Activity Type (key)</label>
+                <input type="text" class="form-input" name="activity_type" placeholder="e.g., car_petrol" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Label</label>
+                <input type="text" class="form-input" name="label" placeholder="e.g., Car (Petrol)" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Factor (kg CO₂ per unit)</label>
+                <input type="number" class="form-input" name="factor" step="0.001" min="0" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Unit</label>
+                <input type="text" class="form-input" name="unit" placeholder="e.g., km, kWh, kg" required>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary"><i class="ri-add-line"></i> Add Factor</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Factors Table -->
+{% set categories = ['transport', 'electricity', 'food', 'waste', 'shopping'] %}
+{% set cat_icons = {'transport': 'ri-car-line', 'electricity': 'ri-flashlight-line', 'food': 'ri-restaurant-line', 'waste': 'ri-delete-bin-line', 'shopping': 'ri-shopping-bag-line'} %}
+
+{% for cat in categories %}
+{% set cat_factors = factors | selectattr('category', 'equalto', cat) | list %}
+{% if cat_factors %}
+<div class="card" style="margin-bottom: var(--space-lg);">
+    <div class="card-header">
+        <h3 class="card-title"><i class="{{ cat_icons[cat] }}" style="color: var(--primary-400);"></i> {{ cat|capitalize }}</h3>
+        <span class="status-badge badge-category">{{ cat_factors|length }} factors</span>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>Activity Type</th><th>Label</th><th>Factor</th><th>Unit</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for ef in cat_factors %}
+                <tr>
+                    <td><code>{{ ef.activity_type }}</code></td>
+                    <td>{{ ef.label }}</td>
+                    <td><strong>{{ ef.factor }}</strong> kg CO₂</td>
+                    <td>{{ ef.unit }}</td>
+                    <td>
+                        {% if ef.is_active %}
+                        <span class="status-badge badge-verified"><i class="ri-checkbox-circle-line"></i></span>
+                        {% else %}
+                        <span class="status-badge badge-suspended"><i class="ri-close-circle-line"></i></span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="admin-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ef-{{ ef.id }}')" title="Edit"><i class="ri-edit-line"></i></button>
+                            <form method="POST" action="{{ url_for('admin.delete_emission_factor', ef_id=ef.id) }}" style="display:inline;" onsubmit="return confirm('Delete this factor?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <!-- Edit Row -->
+                <tr class="edit-row" id="ef-{{ ef.id }}" style="display: none;">
+                    <td colspan="6">
+                        <form method="POST" action="{{ url_for('admin.edit_emission_factor', ef_id=ef.id) }}" class="admin-form-grid" style="padding: var(--space-sm) 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="text" class="form-input" name="activity_type" value="{{ ef.activity_type }}">
+                            <input type="text" class="form-input" name="label" value="{{ ef.label }}">
+                            <input type="number" class="form-input" name="factor" value="{{ ef.factor }}" step="0.001">
+                            <input type="text" class="form-input" name="unit" value="{{ ef.unit }}">
+                            <label style="display:flex;align-items:center;gap:6px;color:var(--text-secondary);"><input type="checkbox" name="is_active" {% if ef.is_active %}checked{% endif %}> Active</label>
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="ri-save-line"></i> Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleEdit(id) {
+    const row = document.getElementById(id);
+    row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+</script>
+{% endblock %}

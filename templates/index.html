@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EcoTrack Logo" style="width: 80px; height: 80px; margin: 0 auto var(--space-md); border-radius: 20px; object-fit: cover;">
+        <h1>Track Your <span class="text-gradient">Carbon Footprint</span></h1>
+        <p>Understand your impact on the planet. Get personalized insights and actionable tips to reduce your carbon emissions — one step at a time.</p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg" id="hero-register-btn">
+                <i class="ri-rocket-2-line"></i> Get Started Free
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg" id="hero-login-btn">
+                <i class="ri-login-box-line"></i> Sign In
+            </a>
+        </div>
+
+        <div class="hero-features">
+            <div class="hero-feature animate-in">
+                <div class="feature-icon"><i class="ri-calculator-line" style="font-size: 2rem; color: var(--primary-400);"></i></div>
+                <h3>Carbon Calculator</h3>
+                <p>Calculate emissions from transport, electricity, food, waste, and shopping.</p>
+            </div>
+            <div class="hero-feature animate-in">
+                <div class="feature-icon"><i class="ri-brain-line" style="font-size: 2rem; color: var(--accent-400);"></i></div>
+                <h3>AI-Powered Tips</h3>
+                <p>Get personalized eco-friendly suggestions based on your habits.</p>
+            </div>
+            <div class="hero-feature animate-in">
+                <div class="feature-icon"><i class="ri-bar-chart-grouped-line" style="font-size: 2rem; color: var(--info-400);"></i></div>
+                <h3>Track Progress</h3>
+                <p>Visualize your carbon trends with interactive charts and reports.</p>
+            </div>
+            <div class="hero-feature animate-in">
+                <div class="feature-icon"><i class="ri-trophy-line" style="font-size: 2rem; color: var(--accent-500);"></i></div>
+                <h3>Gamification</h3>
+                <p>Earn eco points, unlock badges, and compete on the leaderboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card animate-in">
+        <div class="auth-header">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EcoTrack" style="width: 60px; height: 60px; margin: 0 auto var(--space-md); border-radius: 14px; object-fit: cover;">
+            <h1>Welcome Back</h1>
+            <p>Continue your green journey</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" id="login-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="username"><i class="ri-user-line"></i> Username</label>
+                <input type="text" class="form-input" id="username" name="username"
+                       placeholder="Enter your username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password"><i class="ri-lock-line"></i> Password</label>
+                <input type="password" class="form-input" id="password" name="password"
+                       placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit-btn">
+                <i class="ri-login-box-line"></i> Sign In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} | EcoTrack Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="admin-body">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="sidebar-header">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EcoTrack" class="sidebar-logo">
+                <span class="sidebar-brand">EcoTrack <span class="admin-badge-text">Admin</span></span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <i class="ri-dashboard-3-line"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin.users') }}" class="sidebar-link {% if request.endpoint in ['admin.users', 'admin.user_detail'] %}active{% endif %}">
+                    <i class="ri-group-line"></i> Users
+                </a>
+                <a href="{{ url_for('admin.emission_factors') }}" class="sidebar-link {% if request.endpoint == 'admin.emission_factors' %}active{% endif %}">
+                    <i class="ri-flask-line"></i> Emission Factors
+                </a>
+                <a href="{{ url_for('admin.recommendations') }}" class="sidebar-link {% if request.endpoint == 'admin.recommendations' %}active{% endif %}">
+                    <i class="ri-lightbulb-flash-line"></i> Recommendations
+                </a>
+                <a href="{{ url_for('admin.challenges') }}" class="sidebar-link {% if request.endpoint == 'admin.challenges' %}active{% endif %}">
+                    <i class="ri-trophy-line"></i> Challenges
+                </a>
+                <a href="{{ url_for('admin.notifications') }}" class="sidebar-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}">
+                    <i class="ri-notification-3-line"></i> Notifications
+                </a>
+                <a href="{{ url_for('admin.analytics') }}" class="sidebar-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
+                    <i class="ri-bar-chart-grouped-line"></i> Analytics
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link sidebar-back">
+                    <i class="ri-arrow-left-line"></i> User Portal
+                </a>
+                <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-logout">
+                    <i class="ri-shut-down-line"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button class="admin-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                    <i class="ri-menu-line"></i>
+                </button>
+                <div class="admin-topbar-user">
+                    <span class="admin-user-name"><i class="ri-shield-user-line"></i> {{ current_user.username }}</span>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-container" style="position: relative; top: 0; right: 0; max-width: 100%; margin-bottom: var(--space-md);">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" onclick="this.remove()">
+                    {% if category == 'success' %}<i class="ri-checkbox-circle-fill"></i>
+                    {% elif category == 'error' %}<i class="ri-error-warning-fill"></i>
+                    {% else %}<i class="ri-information-fill"></i>{% endif %}
+                    <span class="flash-text">{{ message }}</span>
+                    <span class="flash-close">&times;</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="admin-content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+        document.getElementById('admin-sidebar').classList.toggle('collapsed');
+    });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

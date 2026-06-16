@@ -1,0 +1,117 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <h1><i class="ri-bar-chart-grouped-line"></i> Analytics & Reports</h1>
+    <p>Platform-wide statistics and exportable data</p>
+</div>
+
+<!-- Summary -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card stat-blue">
+        <div class="admin-stat-icon"><i class="ri-group-line"></i></div>
+        <div class="admin-stat-value">{{ total_users }}</div>
+        <div class="admin-stat-label">Total Users</div>
+    </div>
+    <div class="admin-stat-card stat-green">
+        <div class="admin-stat-icon"><i class="ri-cloud-line"></i></div>
+        <div class="admin-stat-value">{{ total_co2 }}</div>
+        <div class="admin-stat-label">Total CO₂ (kg)</div>
+    </div>
+    <div class="admin-stat-card stat-purple">
+        <div class="admin-stat-icon"><i class="ri-focus-3-line"></i></div>
+        <div class="admin-stat-value">{{ total_goals }}</div>
+        <div class="admin-stat-label">Total Goals</div>
+    </div>
+    <div class="admin-stat-card stat-amber">
+        <div class="admin-stat-icon"><i class="ri-checkbox-circle-line"></i></div>
+        <div class="admin-stat-value">{{ completed_goals }}</div>
+        <div class="admin-stat-label">Goals Completed</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid-2" style="margin-top: var(--space-xl);">
+    <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ri-user-add-line" style="color: var(--info-400);"></i> User Signups (90 Days)</h3></div>
+        <div class="chart-container"><canvas id="signupChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ri-trophy-line" style="color: var(--accent-400);"></i> Top Users by Eco Points</h3></div>
+        <div class="chart-container"><canvas id="topUsersChart"></canvas></div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-top: var(--space-xl);">
+    <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--primary-400);"></i> Emissions by Category</h3></div>
+        <div class="chart-container"><canvas id="catPieChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ri-line-chart-line" style="color: var(--info-400);"></i> Weekly CO₂ Trend (12 Weeks)</h3></div>
+        <div class="chart-container"><canvas id="weeklyCO2Chart"></canvas></div>
+    </div>
+</div>
+
+<!-- Export -->
+<div class="card" style="margin-top: var(--space-xl);">
+    <div class="card-header"><h3 class="card-title"><i class="ri-download-2-line"></i> Export Data</h3></div>
+    <div style="display: flex; gap: var(--space-md); flex-wrap: wrap; padding: var(--space-md) 0;">
+        <a href="{{ url_for('admin.export_users_csv') }}" class="btn btn-secondary">
+            <i class="ri-file-excel-line"></i> Export Users (CSV)
+        </a>
+        <a href="{{ url_for('admin.export_activities_csv') }}" class="btn btn-secondary">
+            <i class="ri-file-excel-line"></i> Export Activities (CSV)
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+        x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 45 } }
+    }
+};
+
+new Chart(document.getElementById('signupChart'), {
+    type: 'bar', data: { labels: {{ signup_labels|safe }}, datasets: [{
+        label: 'Signups', data: {{ signup_data|safe }},
+        backgroundColor: 'rgba(59,130,246,0.3)', borderColor: 'rgba(59,130,246,0.8)',
+        borderWidth: 2, borderRadius: 4
+    }] }, options: { ...chartOpts, scales: { ...chartOpts.scales, x: { ...chartOpts.scales.x, ticks: { color: '#64748b', maxTicksLimit: 15, maxRotation: 45 } } } }
+});
+
+new Chart(document.getElementById('topUsersChart'), {
+    type: 'bar', data: { labels: {{ top_labels|safe }}, datasets: [{
+        label: 'Eco Points', data: {{ top_points|safe }},
+        backgroundColor: 'rgba(245,158,11,0.3)', borderColor: 'rgba(245,158,11,0.8)',
+        borderWidth: 2, borderRadius: 6
+    }] }, options: { ...chartOpts, indexAxis: 'y' }
+});
+
+const catD = {{ cat_totals|safe }};
+new Chart(document.getElementById('catPieChart'), {
+    type: 'doughnut', data: {
+        labels: ['Transport','Electricity','Food','Waste','Shopping'],
+        datasets: [{ data: [catD.transport, catD.electricity, catD.food, catD.waste, catD.shopping],
+            backgroundColor: ['rgba(59,130,246,0.7)','rgba(245,158,11,0.7)','rgba(16,185,129,0.7)','rgba(239,68,68,0.7)','rgba(168,85,247,0.7)'],
+            borderWidth: 0 }]
+    }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', usePointStyle: true, padding: 12 } } } }
+});
+
+new Chart(document.getElementById('weeklyCO2Chart'), {
+    type: 'line', data: { labels: {{ weekly_co2_labels|safe }}, datasets: [{
+        label: 'CO₂ (kg)', data: {{ weekly_co2_data|safe }},
+        borderColor: 'rgba(16,185,129,0.8)', backgroundColor: 'rgba(16,185,129,0.15)',
+        borderWidth: 2, fill: true, tension: 0.4
+    }] }, options: chartOpts
+});
+</script>
+{% endblock %}

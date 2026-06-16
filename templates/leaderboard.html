@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-trophy-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Leaderboard</span></h1>
+        <p>See how you rank among other eco champions.</p>
+    </div>
+
+    <div class="card animate-in">
+        {% if users %}
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th><i class="ri-sort-number-asc"></i> Rank</th>
+                    <th><i class="ri-user-line"></i> User</th>
+                    <th><i class="ri-leaf-line"></i> Eco Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr {% if user.id == current_user.id %}style="outline: 2px solid var(--primary-500); outline-offset: -2px; border-radius: var(--radius-md);"{% endif %}>
+                    <td>
+                        {% if loop.index == 1 %}
+                        <span class="rank-badge rank-1"><i class="ri-medal-fill"></i></span>
+                        {% elif loop.index == 2 %}
+                        <span class="rank-badge rank-2"><i class="ri-medal-fill"></i></span>
+                        {% elif loop.index == 3 %}
+                        <span class="rank-badge rank-3"><i class="ri-medal-fill"></i></span>
+                        {% else %}
+                        <span class="rank-badge rank-other">{{ loop.index }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="leaderboard-username">
+                            <div class="leaderboard-avatar">{{ user.username[0]|upper }}</div>
+                            <div>
+                                <strong>{{ user.full_name or user.username }}</strong>
+                                {% if user.id == current_user.id %}
+                                <span style="color: var(--primary-400); font-size: 0.8rem;"> (You)</span>
+                                {% endif %}
+                                <br>
+                                <span style="color: var(--text-tertiary); font-size: 0.8rem;">@{{ user.username }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="leaderboard-points">{{ user.eco_points }}</span>
+                        <span style="color: var(--text-tertiary); font-size: 0.8rem;"> pts</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="ri-trophy-line"></i></div>
+            <p>No users on the leaderboard yet. Be the first!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

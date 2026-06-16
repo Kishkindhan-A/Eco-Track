@@ -1,0 +1,141 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Challenges{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <h1><i class="ri-trophy-line"></i> Challenges & Rewards</h1>
+    <p>Create eco challenges and reward campaigns for users</p>
+</div>
+
+<!-- Create Challenge -->
+<div class="card" style="margin-bottom: var(--space-xl);">
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Create Challenge</h3>
+    <form method="POST" action="{{ url_for('admin.challenges') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-input" name="title" placeholder="e.g., Use Public Transport 5 Times" required>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-input" name="description" placeholder="Detailed challenge description" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" name="category" required>
+                    <option value="transport">Transport</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="food">Food</option>
+                    <option value="waste">Waste</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="general">General</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Value</label>
+                <input type="number" class="form-input" name="target_value" step="0.1" placeholder="e.g., 5">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Unit</label>
+                <input type="text" class="form-input" name="target_unit" placeholder="e.g., trips, kWh, kg">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Reward Points</label>
+                <input type="number" class="form-input" name="reward_points" value="10" min="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Start Date</label>
+                <input type="date" class="form-input" name="start_date" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">End Date</label>
+                <input type="date" class="form-input" name="end_date" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status">
+                    <option value="draft">Draft</option>
+                    <option value="active">Active</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Icon (Remix class)</label>
+                <input type="text" class="form-input" name="icon" value="ri-award-line" placeholder="ri-award-line">
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary"><i class="ri-add-line"></i> Create</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Challenges List -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="ri-list-check-2"></i> All Challenges</h3>
+        <span class="status-badge badge-category">{{ challenges|length }} total</span>
+    </div>
+
+    {% if challenges %}
+    {% for ch in challenges %}
+    <div class="challenge-card" style="margin-bottom: var(--space-md); padding: var(--space-md); background: var(--bg-input); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-sm);">
+            <div>
+                <h4 style="margin-bottom: var(--space-xs);"><i class="{{ ch.icon }}"></i> {{ ch.title }}</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ ch.description }}</p>
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-sm); flex-wrap: wrap;">
+                    <span class="status-badge badge-category">{{ ch.category }}</span>
+                    <span class="status-badge {% if ch.status == 'active' %}badge-verified{% elif ch.status == 'draft' %}badge-pending{% else %}badge-admin{% endif %}">
+                        {{ ch.status|capitalize }}
+                    </span>
+                    <span style="color: var(--text-tertiary); font-size: 0.8rem;">
+                        <i class="ri-calendar-line"></i> {{ ch.start_date.isoformat() }} → {{ ch.end_date.isoformat() }}
+                    </span>
+                    {% if ch.target_value %}
+                    <span style="color: var(--text-tertiary); font-size: 0.8rem;">
+                        <i class="ri-flag-line"></i> Target: {{ ch.target_value }} {{ ch.target_unit }}
+                    </span>
+                    {% endif %}
+                    <span style="color: var(--accent-400); font-size: 0.8rem;">
+                        <i class="ri-copper-coin-line"></i> {{ ch.reward_points }} pts
+                    </span>
+                </div>
+            </div>
+            <div class="admin-actions">
+                <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ch-{{ ch.id }}')" title="Edit"><i class="ri-edit-line"></i></button>
+                <form method="POST" action="{{ url_for('admin.delete_challenge', ch_id=ch.id) }}" style="display:inline;" onsubmit="return confirm('Delete this challenge?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div id="ch-{{ ch.id }}" style="display: none; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border-subtle);">
+            <form method="POST" action="{{ url_for('admin.edit_challenge', ch_id=ch.id) }}" class="admin-form-grid">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" class="form-input" name="title" value="{{ ch.title }}">
+                <input type="text" class="form-input" name="description" value="{{ ch.description }}">
+                <select class="form-select" name="category"><option value="transport" {% if ch.category=='transport' %}selected{% endif %}>Transport</option><option value="electricity" {% if ch.category=='electricity' %}selected{% endif %}>Electricity</option><option value="food" {% if ch.category=='food' %}selected{% endif %}>Food</option><option value="waste" {% if ch.category=='waste' %}selected{% endif %}>Waste</option><option value="shopping" {% if ch.category=='shopping' %}selected{% endif %}>Shopping</option><option value="general" {% if ch.category=='general' %}selected{% endif %}>General</option></select>
+                <input type="number" class="form-input" name="reward_points" value="{{ ch.reward_points }}">
+                <select class="form-select" name="status"><option value="draft" {% if ch.status=='draft' %}selected{% endif %}>Draft</option><option value="active" {% if ch.status=='active' %}selected{% endif %}>Active</option><option value="completed" {% if ch.status=='completed' %}selected{% endif %}>Completed</option></select>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="ri-save-line"></i> Save</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state"><p>No challenges created yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleEdit(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

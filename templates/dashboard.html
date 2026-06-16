@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-hand-heart-line"></i> Welcome, <span class="text-gradient">{{ current_user.full_name or current_user.username }}</span></h1>
+        <p>Here's your carbon footprint overview.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card animate-in">
+            <div class="stat-icon"><i class="ri-calendar-check-line" style="color: var(--primary-400);"></i></div>
+            <div class="stat-value">{{ today_total }}<span class="stat-unit"> kg</span></div>
+            <div class="stat-label">Today's CO₂</div>
+        </div>
+        <div class="stat-card animate-in">
+            <div class="stat-icon"><i class="ri-bar-chart-2-line" style="color: var(--info-400);"></i></div>
+            <div class="stat-value">{{ weekly_total }}<span class="stat-unit"> kg</span></div>
+            <div class="stat-label">This Week</div>
+        </div>
+        <div class="stat-card animate-in">
+            <div class="stat-icon"><i class="ri-calendar-line" style="color: var(--accent-400);"></i></div>
+            <div class="stat-value">{{ monthly_total }}<span class="stat-unit"> kg</span></div>
+            <div class="stat-label">This Month</div>
+        </div>
+        <div class="stat-card eco-score animate-in">
+            <div class="stat-icon"><i class="ri-leaf-line" style="color: var(--primary-400);"></i></div>
+            <div class="stat-value">{{ eco_score }}<span class="stat-unit"> /100</span></div>
+            <div class="stat-label">Eco Score</div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid-2">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-line-chart-line" style="color: var(--primary-400);"></i> Weekly Trend</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Category Breakdown</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tips and Badges -->
+    <div class="grid-2" style="margin-top: var(--space-xl);">
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-lightbulb-flash-line" style="color: var(--accent-400);"></i> Weekly Tips</h3>
+            </div>
+            {% for tip in tips %}
+            <div class="tip-item">
+                <span class="tip-icon"><i class="ri-leaf-line"></i></span>
+                <span class="tip-text">{{ tip }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ri-medal-line" style="color: var(--accent-500);"></i> Your Badges</h3>
+            </div>
+            {% if badges %}
+            <div class="badges-grid">
+                {% for badge in badges %}
+                <div class="badge-item" title="{{ badge.description }}">
+                    <span class="badge-icon">{{ badge.icon }}</span>
+                    <span class="badge-name">{{ badge.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Start tracking to earn badges! <i class="ri-award-line"></i></p>
+            </div>
+            {% endif %}
+
+            {% if goals %}
+            <div style="margin-top: var(--space-lg);">
+                <h4 style="margin-bottom: var(--space-md);"><i class="ri-focus-3-line" style="color: var(--primary-400);"></i> Active Goals</h4>
+                {% for goal in goals %}
+                <div class="goal-card" style="padding: var(--space-md);">
+                    <div class="goal-header">
+                        <span class="goal-title">{{ goal.title }}</span>
+                        <span class="goal-status {{ goal.status }}">{{ goal.status }}</span>
+                    </div>
+                    <div class="goal-progress-bar">
+                        <div class="goal-progress-fill" style="width: {{ goal.progress_percent }}%"></div>
+                    </div>
+                    <div class="goal-details">
+                        <span>{{ goal.progress_percent }}% complete</span>
+                        <span>{{ goal.target_reduction_kg }} kg target</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="text-align: center; margin-top: var(--space-xl);">
+        <a href="{{ url_for('calculator') }}" class="btn btn-primary btn-lg" id="dash-calc-btn">
+            <i class="ri-calculator-line"></i> Log an Activity
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+    new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ weekly_labels|safe }},
+            datasets: [{
+                label: 'CO₂ (kg)',
+                data: {{ weekly_data|safe }},
+                backgroundColor: 'rgba(16, 185, 129, 0.3)',
+                borderColor: 'rgba(16, 185, 129, 0.8)',
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                x: { grid: { display: false }, ticks: { color: '#64748b' } }
+            }
+        }
+    });
+
+    const catData = {{ category_data|safe }};
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Transport', 'Electricity', 'Food', 'Waste', 'Shopping'],
+            datasets: [{
+                data: [catData.transport, catData.electricity, catData.food, catData.waste, catData.shopping],
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.7)',
+                    'rgba(245, 158, 11, 0.7)',
+                    'rgba(16, 185, 129, 0.7)',
+                    'rgba(239, 68, 68, 0.7)',
+                    'rgba(168, 85, 247, 0.7)',
+                ],
+                borderWidth: 0,
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 16, usePointStyle: true, pointStyleWidth: 10 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

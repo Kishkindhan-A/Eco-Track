@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Goals{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header animate-in">
+        <h1><i class="ri-focus-3-line" style="color: var(--primary-400);"></i> Carbon <span class="text-gradient">Goals</span></h1>
+        <p>Set targets and track your progress toward a greener lifestyle.</p>
+    </div>
+
+    <div class="grid-2">
+        <div class="card animate-in">
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Create New Goal</h3>
+
+            <form method="POST" action="{{ url_for('goals') }}" id="goal-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label class="form-label" for="goal-title"><i class="ri-flag-line"></i> Goal Title</label>
+                    <input type="text" class="form-input" id="goal-title" name="title" placeholder="e.g., Use public transport more" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="target-reduction"><i class="ri-leaf-line"></i> Target Reduction (kg CO₂/month)</label>
+                    <input type="number" class="form-input" id="target-reduction" name="target_reduction" placeholder="e.g., 20" step="0.1" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="duration"><i class="ri-time-line"></i> Duration</label>
+                    <select class="form-select" id="duration" name="duration_days">
+                        <option value="7">1 Week</option>
+                        <option value="14">2 Weeks</option>
+                        <option value="30" selected>1 Month</option>
+                        <option value="60">2 Months</option>
+                        <option value="90">3 Months</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="create-goal-btn">
+                    <i class="ri-focus-3-line"></i> Create Goal
+                </button>
+            </form>
+
+            <div style="margin-top: var(--space-xl);">
+                <h4 style="margin-bottom: var(--space-md); color: var(--text-secondary);"><i class="ri-lightbulb-line" style="color: var(--accent-400);"></i> Suggested Goals</h4>
+                <div class="tip-item" style="cursor: pointer;" onclick="fillGoal('Reduce transport emissions', 15)">
+                    <span class="tip-icon"><i class="ri-bus-line"></i></span>
+                    <span class="tip-text">Reduce transport emissions by 15 kg CO₂/month</span>
+                </div>
+                <div class="tip-item" style="cursor: pointer;" onclick="fillGoal('Cut electricity usage', 10)">
+                    <span class="tip-icon"><i class="ri-lightbulb-flash-line"></i></span>
+                    <span class="tip-text">Cut electricity-related emissions by 10 kg CO₂/month</span>
+                </div>
+                <div class="tip-item" style="cursor: pointer;" onclick="fillGoal('Eat more plant-based meals', 8)">
+                    <span class="tip-icon"><i class="ri-plant-line"></i></span>
+                    <span class="tip-text">Reduce food emissions by 8 kg CO₂/month</span>
+                </div>
+                <div class="tip-item" style="cursor: pointer;" onclick="fillGoal('Zero-waste week challenge', 5)">
+                    <span class="tip-icon"><i class="ri-recycle-line"></i></span>
+                    <span class="tip-text">Reduce waste emissions by 5 kg CO₂/month</span>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-list-check-2"></i> Your Goals</h3>
+
+            {% if goals %}
+                {% for goal in goals %}
+                <div class="goal-card animate-in" id="goal-{{ goal.id }}">
+                    <div class="goal-header">
+                        <span class="goal-title">{{ goal.title }}</span>
+                        <span class="goal-status {{ goal.status }}">{{ goal.status }}</span>
+                    </div>
+                    <div class="goal-progress-bar">
+                        <div class="goal-progress-fill" style="width: {{ goal.progress_percent }}%"></div>
+                    </div>
+                    <div class="goal-details">
+                        <span>{{ goal.progress_percent }}% complete</span>
+                        <span>{{ goal.current_reduction_kg }}/{{ goal.target_reduction_kg }} kg CO₂</span>
+                    </div>
+                    <div class="goal-details" style="margin-top: var(--space-sm);">
+                        <span>{{ goal.start_date.strftime('%d %b %Y') }} — {{ goal.end_date.strftime('%d %b %Y') }}</span>
+                        {% if goal.status == 'active' %}
+                        <button class="btn btn-sm btn-primary" onclick="completeGoal({{ goal.id }})">
+                            <i class="ri-checkbox-circle-line"></i> Mark Complete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="card">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="ri-focus-3-line"></i></div>
+                        <p>No goals yet. Set your first carbon reduction goal!</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillGoal(title, target) {
+    document.getElementById('goal-title').value = title;
+    document.getElementById('target-reduction').value = target;
+    document.getElementById('goal-title').focus();
+}
+async function completeGoal(goalId) {
+    if (!confirm('Mark this goal as completed?')) return;
+    try {
+        const response = await fetch(`/api/goals/${goalId}/complete`, { method: 'POST' });
+        const data = await response.json();
+        if (data.success) location.reload();
+    } catch (err) { alert('Failed to update goal.'); }
+}
+</script>
+{% endblock %}
