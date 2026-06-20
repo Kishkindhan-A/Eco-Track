@@ -195,10 +195,11 @@ def delete_user(user_id):
 @admin_required
 def emission_factors():
     if request.method == 'POST':
+        factor_raw = request.form.get('factor', '').strip()
         ef = EmissionFactor(
             category=request.form['category'],
             activity_type=request.form['activity_type'],
-            factor=float(request.form['factor']),
+            factor=float(factor_raw) if factor_raw else 0.0,
             unit=request.form['unit'],
             label=request.form['label'],
         )
@@ -219,7 +220,9 @@ def edit_emission_factor(ef_id):
     ef = EmissionFactor.query.get_or_404(ef_id)
     ef.category = request.form.get('category', ef.category)
     ef.activity_type = request.form.get('activity_type', ef.activity_type)
-    ef.factor = float(request.form.get('factor', ef.factor))
+    factor_raw = request.form.get('factor', '').strip()
+    if factor_raw:
+        ef.factor = float(factor_raw)
     ef.unit = request.form.get('unit', ef.unit)
     ef.label = request.form.get('label', ef.label)
     ef.is_active = 'is_active' in request.form
@@ -248,11 +251,12 @@ def delete_emission_factor(ef_id):
 @admin_required
 def recommendations():
     if request.method == 'POST':
+        savings_raw = request.form.get('potential_savings_kg', '').strip()
         rec = Recommendation(
             category=request.form['category'],
             title=request.form['title'],
             description=request.form['description'],
-            potential_savings_kg=float(request.form.get('potential_savings_kg', 0)),
+            potential_savings_kg=float(savings_raw) if savings_raw else 0.0,
             difficulty=request.form.get('difficulty', 'easy'),
             icon=request.form.get('icon', '🌿'),
         )
@@ -273,7 +277,9 @@ def edit_recommendation(rec_id):
     rec.category = request.form.get('category', rec.category)
     rec.title = request.form.get('title', rec.title)
     rec.description = request.form.get('description', rec.description)
-    rec.potential_savings_kg = float(request.form.get('potential_savings_kg', rec.potential_savings_kg))
+    savings_raw = request.form.get('potential_savings_kg', '').strip()
+    if savings_raw:
+        rec.potential_savings_kg = float(savings_raw)
     rec.difficulty = request.form.get('difficulty', rec.difficulty)
     rec.icon = request.form.get('icon', rec.icon)
     log_action('Recommendation updated', 'recommendation', rec_id, rec.title)
@@ -299,13 +305,15 @@ def delete_recommendation(rec_id):
 @admin_required
 def challenges():
     if request.method == 'POST':
+        target_val_raw = request.form.get('target_value', '').strip()
+        reward_pts_raw = request.form.get('reward_points', '').strip()
         ch = Challenge(
             title=request.form['title'],
             description=request.form['description'],
             category=request.form['category'],
-            target_value=float(request.form.get('target_value', 0)) or None,
+            target_value=float(target_val_raw) if target_val_raw else None,
             target_unit=request.form.get('target_unit', ''),
-            reward_points=int(request.form.get('reward_points', 10)),
+            reward_points=int(reward_pts_raw) if reward_pts_raw else 10,
             start_date=date.fromisoformat(request.form['start_date']),
             end_date=date.fromisoformat(request.form['end_date']),
             status=request.form.get('status', 'draft'),
@@ -328,9 +336,13 @@ def edit_challenge(ch_id):
     ch.title = request.form.get('title', ch.title)
     ch.description = request.form.get('description', ch.description)
     ch.category = request.form.get('category', ch.category)
-    ch.target_value = float(request.form.get('target_value', 0)) or ch.target_value
+    target_val_raw = request.form.get('target_value', '').strip()
+    ch.target_value = float(target_val_raw) if target_val_raw else None
     ch.target_unit = request.form.get('target_unit', ch.target_unit)
-    ch.reward_points = int(request.form.get('reward_points', ch.reward_points))
+    
+    reward_pts_raw = request.form.get('reward_points', '').strip()
+    if reward_pts_raw:
+        ch.reward_points = int(reward_pts_raw)
     ch.status = request.form.get('status', ch.status)
     ch.icon = request.form.get('icon', ch.icon)
     if request.form.get('start_date'):

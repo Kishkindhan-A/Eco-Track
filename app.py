@@ -15,7 +15,7 @@ from flask_mail import Mail, Message
 
 from config import Config
 from models import (db, User, Activity, CarbonRecord, Goal, Badge,
-                    Recommendation, EmissionFactor)
+                    Recommendation, EmissionFactor, Challenge, UserChallenge)
 from carbon_engine import (calculate_emission, get_emission_factors_json,
                             get_categories, get_activity_types, calculate_eco_score)
 from recommendation_engine import (get_personalized_recommendations,
@@ -53,6 +53,7 @@ def create_app():
         seed_recommendations()
         seed_emission_factors()
         seed_admin_user()
+        seed_challenges()
 
     # Register blueprints
     from admin import admin_bp
@@ -111,6 +112,54 @@ def seed_admin_user():
         )
         admin.set_password('admin123')
         db.session.add(admin)
+        db.session.commit()
+
+
+def seed_challenges():
+    """Seed default challenges if none exist."""
+    if Challenge.query.count() == 0:
+        today = date.today()
+        future = today + timedelta(days=30)
+        default_challenges = [
+            Challenge(
+                title='Public Transit Hero',
+                description='Log 3 trips using low-emission public transit (bus or train).',
+                category='transport',
+                target_value=3.0,
+                target_unit='trips',
+                reward_points=30,
+                start_date=today,
+                end_date=future,
+                status='active',
+                icon='ri-bus-line'
+            ),
+            Challenge(
+                title='Low-Carbon Dining',
+                description='Keep your logged food activities footprint below 15.0 kg CO₂ to claim this.',
+                category='food',
+                target_value=15.0,
+                target_unit='kg',
+                reward_points=25,
+                start_date=today,
+                end_date=future,
+                status='active',
+                icon='ri-restaurant-line'
+            ),
+            Challenge(
+                title='Zero Waste Master',
+                description='Log 5 waste recycling or compost actions to complete this.',
+                category='waste',
+                target_value=5.0,
+                target_unit='logs',
+                reward_points=20,
+                start_date=today,
+                end_date=future,
+                status='active',
+                icon='ri-recycle-line'
+            )
+        ]
+        for ch in default_challenges:
+            db.session.add(ch)
         db.session.commit()
 
 
@@ -419,15 +468,31 @@ def register_routes(app):
         ).first()
 
         if not record:
-            record = CarbonRecord(user_id=current_user.id, date=record_date)
+            record = CarbonRecord(
+                user_id=current_user.id,
+                date=record_date,
+                transport_kg=0.0,
+                electricity_kg=0.0,
+                food_kg=0.0,
+                waste_kg=0.0,
+                shopping_kg=0.0,
+                total_kg=0.0
+            )
             db.session.add(record)
 
         # Update category-specific field
         cat_field = f'{category}_kg'
         if hasattr(record, cat_field):
-            setattr(record, cat_field, getattr(record, cat_field) + result['carbon_kg'])
-        record.total_kg = (record.transport_kg + record.electricity_kg +
-                           record.food_kg + record.waste_kg + record.shopping_kg)
+            current_val = getattr(record, cat_field) or 0.0
+            setattr(record, cat_field, current_val + result['carbon_kg'])
+        
+        record.total_kg = (
+            (record.transport_kg or 0.0) +
+            (record.electricity_kg or 0.0) +
+            (record.food_kg or 0.0) +
+            (record.waste_kg or 0.0) +
+            (record.shopping_kg or 0.0)
+        )
 
         # Award eco points
         current_user.eco_points += max(1, int(result['carbon_kg']))
@@ -569,6 +634,130 @@ def register_routes(app):
             db.session.commit()
             return jsonify({'success': True})
         return jsonify({'error': 'Goal not found'}), 404
+
+    # ── Challenges ──
+
+    @app.route('/challenges')
+    @login_required
+    def challenges():
+        today = date.today()
+        # Find active challenges in the date range
+        active_challenges = Challenge.query.filter(
+            Challenge.status == 'active',
+            Challenge.start_date <= today,
+            Challenge.end_date >= today
+        ).all()
+
+        participations = UserChallenge.query.filter_by(user_id=current_user.id).all()
+        participated_ids = {p.challenge_id for p in participations}
+        participation_map = {p.challenge_id: p for p in participations}
+
+        available_challenges = []
+        my_challenges = []
+
+        for ch in active_challenges:
+            if ch.id not in participated_ids:
+                available_challenges.append(ch)
+            else:
+                p = participation_map[ch.id]
+                if p.status == 'joined':
+                    # Calculate progress dynamically based on target_unit
+                    current_val = 0.0
+                    if ch.target_unit and ch.target_unit.lower() in ['trips', 'activities', 'logs', 'times']:
+                        current_val = float(Activity.query.filter(
+                            Activity.user_id == current_user.id,
+                            Activity.category == ch.category,
+                            Activity.date >= ch.start_date,
+                            Activity.date <= ch.end_date
+                        ).count())
+                    else:
+                        current_val = float(db.session.query(db.func.sum(Activity.carbon_kg)).filter(
+                            Activity.user_id == current_user.id,
+                            Activity.category == ch.category,
+                            Activity.date >= ch.start_date,
+                            Activity.date <= ch.end_date
+                        ).scalar() or 0.0)
+
+                    p.current_val = round(current_val, 2)
+                    p.progress_percent = min(100.0, round((current_val / ch.target_value) * 100.0, 1)) if ch.target_value and ch.target_value > 0 else 0.0
+                    p.is_completed = current_val >= ch.target_value if ch.target_value else False
+                    my_challenges.append((ch, p))
+
+        # Completed/Claimed challenges
+        claimed_challenges = []
+        claimed_participations = UserChallenge.query.filter_by(
+            user_id=current_user.id, status='claimed'
+        ).all()
+        for cp in claimed_participations:
+            ch = Challenge.query.get(cp.challenge_id)
+            if ch:
+                claimed_challenges.append((ch, cp))
+
+        return render_template(
+            'challenges.html',
+            available_challenges=available_challenges,
+            my_challenges=my_challenges,
+            claimed_challenges=claimed_challenges
+        )
+
+    @app.route('/challenges/<int:ch_id>/join', methods=['POST'])
+    @login_required
+    def join_challenge(ch_id):
+        ch = Challenge.query.get_or_404(ch_id)
+        exists = UserChallenge.query.filter_by(
+            user_id=current_user.id, challenge_id=ch.id
+        ).first()
+        if not exists:
+            p = UserChallenge(user_id=current_user.id, challenge_id=ch.id, status='joined')
+            db.session.add(p)
+            db.session.commit()
+            flash(f'Successfully joined challenge: {ch.title}! 🚀', 'success')
+        else:
+            flash('You have already joined this challenge.', 'info')
+        return redirect(url_for('challenges'))
+
+    @app.route('/challenges/<int:ch_id>/claim', methods=['POST'])
+    @login_required
+    def claim_challenge(ch_id):
+        ch = Challenge.query.get_or_404(ch_id)
+        p = UserChallenge.query.filter_by(
+            user_id=current_user.id, challenge_id=ch.id, status='joined'
+        ).first()
+
+        if not p:
+            flash('Participation not found.', 'error')
+            return redirect(url_for('challenges'))
+
+        # Recalculate progress to verify completion
+        current_val = 0.0
+        if ch.target_unit and ch.target_unit.lower() in ['trips', 'activities', 'logs', 'times']:
+            current_val = float(Activity.query.filter(
+                Activity.user_id == current_user.id,
+                Activity.category == ch.category,
+                Activity.date >= ch.start_date,
+                Activity.date <= ch.end_date
+            ).count())
+        else:
+            current_val = float(db.session.query(db.func.sum(Activity.carbon_kg)).filter(
+                Activity.user_id == current_user.id,
+                Activity.category == ch.category,
+                Activity.date >= ch.start_date,
+                Activity.date <= ch.end_date
+            ).scalar() or 0.0)
+
+        is_completed = current_val >= ch.target_value if ch.target_value else False
+
+        if is_completed:
+            p.status = 'claimed'
+            p.claimed_at = datetime.now(timezone.utc)
+            current_user.eco_points += ch.reward_points
+            check_and_award_badges(current_user)
+            db.session.commit()
+            flash(f'Reward claimed! You earned +{ch.reward_points} eco points! 🏆', 'success')
+        else:
+            flash('Challenge goals not met yet. Keep tracking!', 'error')
+
+        return redirect(url_for('challenges'))
 
     # ── Profile ──
 

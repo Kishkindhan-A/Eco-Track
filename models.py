@@ -226,3 +226,22 @@ class AuditLog(db.Model):
 
     def __repr__(self):
         return f'<AuditLog {self.action} by admin:{self.admin_id}>'
+
+
+class UserChallenge(db.Model):
+    """Tracks user participation and rewards for challenges."""
+    __tablename__ = 'user_challenges'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    challenge_id = db.Column(db.Integer, db.ForeignKey('challenges.id'), nullable=False)
+    status = db.Column(db.String(20), default='joined')  # joined, claimed
+    claimed_at = db.Column(db.DateTime, nullable=True)
+
+    user = db.relationship('User', backref=db.backref('user_challenges_rel', lazy='dynamic', cascade='all, delete-orphan'))
+    challenge = db.relationship('Challenge', backref=db.backref('user_challenges_rel', lazy='dynamic', cascade='all, delete-orphan'))
+
+    __table_args__ = (db.UniqueConstraint('user_id', 'challenge_id', name='uq_user_challenge'),)
+
+    def __repr__(self):
+        return f'<UserChallenge user:{self.user_id} challenge:{self.challenge_id} status:{self.status}>'

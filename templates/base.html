@@ -55,6 +55,9 @@
                 <li><a href="{{ url_for('goals') }}" class="nav-link {% if request.endpoint == 'goals' %}active{% endif %}">
                     <i class="ri-focus-3-line"></i> Goals
                 </a></li>
+                <li><a href="{{ url_for('challenges') }}" class="nav-link {% if request.endpoint == 'challenges' %}active{% endif %}">
+                    <i class="ri-award-line"></i> Challenges
+                </a></li>
                 <li><a href="{{ url_for('leaderboard') }}" class="nav-link {% if request.endpoint == 'leaderboard' %}active{% endif %}">
                     <i class="ri-trophy-line"></i> Board
                 </a></li>
