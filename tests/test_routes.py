@@ -34,5 +34,53 @@ class TestRoutes(unittest.TestCase):
         ch = Challenge.query.first()
         self.assertIn(ch.title, ['Public Transit Hero', 'Low-Carbon Dining', 'Zero Waste Master'])
 
+    def test_user_registration_and_email_verification(self):
+        # Register user
+        res = self.client.post('/register', data={
+            'username': 'testuser',
+            'email': 'test@example.com',
+            'password': 'password123',
+            'confirm_password': 'password123',
+            'full_name': 'Test User'
+        })
+        self.assertEqual(res.status_code, 302)
+        
+        user = User.query.filter_by(username='testuser').first()
+        self.assertIsNotNone(user)
+        self.assertFalse(user.is_verified)
+        self.assertIsNotNone(user.verification_token)
+
+        # Verify email using token
+        v_res = self.client.get(f'/verify/{user.verification_token}')
+        self.assertEqual(v_res.status_code, 302)
+        
+        user = User.query.filter_by(username='testuser').first()
+        self.assertTrue(user.is_verified)
+        self.assertIsNone(user.verification_token)
+
+    def test_dynamic_db_emission_factor(self):
+        from models import EmissionFactor
+        from carbon_engine import calculate_emission, get_emission_factors_json
+
+        # Add custom emission factor to DB
+        ef = EmissionFactor(
+            category='transport',
+            activity_type='hyperloop',
+            factor=0.005,
+            unit='km',
+            label='Hyperloop Transit'
+        )
+        db.session.add(ef)
+        db.session.commit()
+
+        # Check calculation uses DB factor
+        res = calculate_emission('transport', 'hyperloop', 100)
+        self.assertEqual(res['carbon_kg'], 0.5)
+        self.assertEqual(res['label'], 'Hyperloop Transit')
+
+        factors_json = get_emission_factors_json()
+        self.assertIn('hyperloop', factors_json['transport'])
+
+
 if __name__ == '__main__':
     unittest.main()

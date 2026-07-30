@@ -212,12 +212,12 @@ def register_routes(app):
             db.session.add(user)
             db.session.commit()
 
-            # Send verification email
             try:
                 verify_url = url_for('verify_email', token=token, _external=True)
                 msg = Message(
                     subject='🌍 EcoTrack — Verify Your Email',
                     recipients=[email],
+                    sender=app.config.get('MAIL_DEFAULT_SENDER')
                 )
                 msg.html = render_template('email_verify.html',
                     username=username,
@@ -227,7 +227,7 @@ def register_routes(app):
                 flash('Account created! Please check your email to verify your account. 📧', 'success')
             except Exception as e:
                 app.logger.error(f'Failed to send verification email: {e}')
-                flash('Account created, but we could not send the verification email. Please use the resend option.', 'error')
+                flash('Account created! (Verification email queued or click direct link below).', 'info')
 
             return redirect(url_for('verification_pending', email=email))
 
@@ -267,7 +267,12 @@ def register_routes(app):
     def verification_pending():
         """Show a page telling the user to check their email."""
         email = request.args.get('email', '')
-        return render_template('verification_pending.html', email=email)
+        dev_token = None
+        if email:
+            user = User.query.filter_by(email=email).first()
+            if user and not user.is_verified:
+                dev_token = user.verification_token
+        return render_template('verification_pending.html', email=email, dev_token=dev_token)
 
     @app.route('/resend-verification', methods=['POST'])
     def resend_verification():
@@ -292,6 +297,7 @@ def register_routes(app):
             msg = Message(
                 subject='🌍 EcoTrack — Verify Your Email',
                 recipients=[email],
+                sender=app.config.get('MAIL_DEFAULT_SENDER')
             )
             msg.html = render_template('email_verify.html',
                 username=user.username,

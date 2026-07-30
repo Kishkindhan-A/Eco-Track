@@ -67,41 +67,70 @@ EMISSION_FACTORS = {
 
 
 def get_categories():
-    """Return all emission categories."""
-    return list(EMISSION_FACTORS.keys())
+    """Return all emission categories (merging DB emission factors with hardcoded defaults)."""
+    categories = set(EMISSION_FACTORS.keys())
+    try:
+        from models import EmissionFactor
+        db_cats = db.session.query(EmissionFactor.category).filter_by(is_active=True).distinct().all()
+        for cat in db_cats:
+            categories.add(cat[0])
+    except Exception:
+        pass
+    return list(categories)
 
 
 def get_activity_types(category):
     """Return all activity types for a given category."""
-    return EMISSION_FACTORS.get(category, {})
+    types = dict(EMISSION_FACTORS.get(category, {}))
+    try:
+        from models import EmissionFactor
+        db_factors = EmissionFactor.query.filter_by(category=category, is_active=True).all()
+        for ef in db_factors:
+            types[ef.activity_type] = {
+                'factor': ef.factor,
+                'unit': ef.unit,
+                'label': ef.label
+            }
+    except Exception:
+        pass
+    return types
 
 
 def calculate_emission(category, activity_type, value):
     """
-    Calculate CO₂ emission for a given activity.
-
-    Args:
-        category: Activity category (transport, electricity, food, waste, shopping)
-        activity_type: Specific type within the category (e.g., 'car_petrol')
-        value: Quantity of the activity (e.g., 50 km)
-
-    Returns:
-        dict with carbon_kg (float), unit (str), and factor (float)
-
-    Raises:
-        ValueError: If category or activity_type is invalid, or value is negative.
+    Calculate CO₂ emission for a given activity using DB factor if present, else default dict.
     """
-    if category not in EMISSION_FACTORS:
-        raise ValueError(f"Invalid category: {category}")
-
-    activities = EMISSION_FACTORS[category]
-    if activity_type not in activities:
-        raise ValueError(f"Invalid activity type: {activity_type} for category: {category}")
-
     if value < 0:
         raise ValueError("Value cannot be negative")
 
-    factor_data = activities[activity_type]
+    factor_data = None
+
+    # Try fetching from DB first
+    try:
+        from models import EmissionFactor
+        ef_db = EmissionFactor.query.filter_by(
+            category=category, activity_type=activity_type, is_active=True
+        ).first()
+        if ef_db:
+            factor_data = {
+                'factor': ef_db.factor,
+                'unit': ef_db.unit,
+                'label': ef_db.label,
+            }
+    except Exception:
+        pass
+
+    # Fallback to hardcoded EMISSION_FACTORS
+    if not factor_data:
+        if category not in EMISSION_FACTORS:
+            raise ValueError(f"Invalid category: {category}")
+
+        activities = EMISSION_FACTORS[category]
+        if activity_type not in activities:
+            raise ValueError(f"Invalid activity type: {activity_type} for category: {category}")
+
+        factor_data = activities[activity_type]
+
     carbon_kg = round(value * factor_data['factor'], 3)
 
     return {
@@ -133,6 +162,8 @@ def calculate_eco_score(total_daily_kg):
 def get_emission_factors_json():
     """Return emission factors as a JSON-friendly dictionary for the frontend."""
     result = {}
+
+    # Start with hardcoded defaults
     for category, activities in EMISSION_FACTORS.items():
         result[category] = {}
         for key, data in activities.items():
@@ -141,4 +172,20 @@ def get_emission_factors_json():
                 'unit': data['unit'],
                 'label': data['label'],
             }
+
+    # Overlay active database emission factors
+    try:
+        from models import EmissionFactor
+        db_factors = EmissionFactor.query.filter_by(is_active=True).all()
+        for ef in db_factors:
+            if ef.category not in result:
+                result[ef.category] = {}
+            result[ef.category][ef.activity_type] = {
+                'factor': ef.factor,
+                'unit': ef.unit,
+                'label': ef.label,
+            }
+    except Exception:
+        pass
+
     return result
