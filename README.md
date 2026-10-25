@@ -1,455 +1,277 @@
 <p align="center">
-  <img src="static/images/logo.png" alt="EcoTrack Logo" width="100" height="100" style="border-radius: 20px;">
+  <img src="static/images/logo.png" alt="EcoTrack logo" width="88">
 </p>
-
-<h1 align="center">🌍 EcoTrack — Carbon Footprint Tracker</h1>
-
+<h1 align="center">EcoTrack</h1>
+<p align="center"><strong>Small steps. Lasting impact.</strong><br>Track your carbon footprint, build better habits, and see your progress.</p>
 <p align="center">
-  <strong>Track, understand, and reduce your carbon footprint through simple actions and personalized insights.</strong>
+  <a href="https://github.com/Kishkindhan-A/Eco-Track/actions/workflows/ci.yml"><img src="https://github.com/Kishkindhan-A/Eco-Track/actions/workflows/ci.yml/badge.svg" alt="Tests and dependency security"></a>
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/Flask-3.1-3B7A57?logo=flask&logoColor=white" alt="Flask 3.1">
+  <img src="https://img.shields.io/badge/UI-Playwright%20tested-2EAD33?logo=playwright&logoColor=white" alt="Playwright tested">
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Flask-3.1-green?logo=flask&logoColor=white" alt="Flask">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="License">
-  <img src="https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=white" alt="Render">
-</p>
+EcoTrack is a Flask web application for understanding the estimated carbon impact of transport, electricity, food, waste, and shopping. It combines activity tracking, charts, practical recommendations, personal goals, and community challenges in a responsive green interface.
 
----
+[Features](#features) · [Preview](#preview) · [Quick start](#quick-start) · [Configuration](#configuration) · [Testing](#testing) · [Deployment](#deployment)
 
-## 📋 Table of Contents
+## Features
 
-- [Problem Statement](#-problem-statement)
-- [Features](#-features)
-- [System Architecture](#-system-architecture)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Installation & Setup](#-installation--setup)
-- [Deployment](#-deployment)
-- [Admin Portal](#-admin-portal)
-- [Screenshots](#-screenshots)
-- [API Endpoints](#-api-endpoints)
-- [Database Schema](#-database-schema)
-- [Testing](#-testing)
-- [Contributing](#-contributing)
-- [License](#-license)
+| Area | What you can do |
+| --- | --- |
+| Public calculator | Estimate a trip's emissions without an account and compare transport options. |
+| Activity tracking | Calculate and save activities across five categories, add notes, and delete entries. |
+| Dashboard | See daily, weekly, and monthly totals, an eco score, charts, badges, and quick actions. New accounts get prompts to start tracking. |
+| Progress and tips | Explore emission trends and rule-based recommendations informed by your logged habits. |
+| Goals and challenges | Set reduction targets, join challenges, and earn points and badges. |
+| Personal data | Update your profile, view the leaderboard, and download your own activity history as CSV. |
+| Account access | Register, verify email, sign in, toggle password visibility, and log out. |
+| Admin portal | Manage users, emission factors, recommendations, challenges, announcements, analytics, and audit logs. |
+| Responsive UI | Use navigation and forms on desktop or mobile, with keyboard focus styles and reduced-motion support. |
 
----
+Emission calculations are estimates based on the app's configured factors. Actual emissions vary by activity and region. Recommendations use weighted rules; no external AI service or API key is required.
 
-## 🎯 Problem Statement
+## Preview
 
-Climate change is one of the most pressing challenges of our time. Many individuals are unaware of their daily carbon footprint and lack actionable insights to reduce it. **EcoTrack** bridges this gap by providing a comprehensive platform that helps users:
+Screenshots below were captured with Playwright using an isolated test database. Sample account content is test data.
 
-- **Track** daily carbon emissions from transport, electricity, food, waste, and shopping
-- **Analyze** habits through interactive charts and progress reports
-- **Reduce** their footprint with AI-powered, personalized eco-friendly recommendations
-- **Stay motivated** through gamification — eco points, badges, goals, and leaderboards
+### Landing page
 
----
+![EcoTrack landing page with public commute calculator](docs/screenshots/landing-desktop.png)
 
-## ✨ Features
+### Dashboard
 
-### 👤 User Portal
+![EcoTrack dashboard with quick actions and first-use prompts](docs/screenshots/dashboard-desktop.png)
 
-| Feature | Description |
-|---------|-------------|
-| **Registration & Login** | Secure authentication with email verification via Gmail SMTP |
-| **Carbon Calculator** | Log activities across 5 categories with real-time emission estimation |
-| **Dashboard** | Personalized overview with daily/weekly/monthly stats, eco score, charts |
-| **Progress Reports** | Interactive line, bar, and area charts showing emission trends over time |
-| **Recommendations** | AI-powered personalized tips based on user habits + category-wise suggestions |
-| **Goal Setting** | Create carbon reduction goals with progress tracking |
-| **Gamification** | Earn eco points and badges for tracking activities and hitting milestones |
-| **Leaderboard** | Compete with other users on eco points |
-| **Profile Management** | Update personal info, view badges and account summary |
+<details>
+<summary>Mobile dashboard</summary>
 
-### 🛡️ Admin Portal
+<img src="docs/screenshots/dashboard-mobile.png" alt="Responsive EcoTrack dashboard" width="320">
 
-| Feature | Description |
-|---------|-------------|
-| **Admin Dashboard** | Platform-wide stats — total users, CO₂ tracked, avg footprint, growth charts |
-| **User Management** | Search, view, suspend/activate, grant/revoke admin, delete users |
-| **Emission Factors** | CRUD management of carbon calculation factors (no code changes needed) |
-| **Recommendation Management** | Create, update, categorize eco-friendly tips |
-| **Challenges & Rewards** | Create weekly/monthly eco challenges with reward points |
-| **Notifications** | Send global announcements, tips, reminders to all users |
-| **Analytics & Reports** | User growth trends, top users, category breakdown, CSV export |
-| **Audit Logging** | Track all admin actions for accountability |
+</details>
 
----
+## Quick start
 
-## 🏗️ System Architecture
+### 1. Clone and install
 
-```
-                    ┌──────────────────┐
-                    │   User Portal    │
-                    │  (Flask + Jinja) │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │  Flask Backend   │
-                    │   (app.py)       │
-                    └────────┬─────────┘
-                             │
-      ┌──────────────────────┼────────────────────┐
-      │                      │                    │
-      ▼                      ▼                    ▼
-┌─────────────┐    ┌────────────────┐    ┌───────────────┐
-│ Carbon Calc │    │ Recommendation │    │  Flask-Mail   │
-│   Engine    │    │    Engine      │    │ (Gmail SMTP)  │
-└─────────────┘    └────────────────┘    └───────────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │    Database      │
-                    │ SQLite / PostgreSQL │
-                    └────────┬─────────┘
-                             ▲
-                             │
-                    ┌────────┴─────────┐
-                    │   Admin Portal   │
-                    │  (admin.py BP)   │
-                    └──────────────────┘
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Python 3.12, Flask 3.1 |
-| **Database** | SQLite (dev) / PostgreSQL (production) |
-| **ORM** | Flask-SQLAlchemy |
-| **Auth** | Flask-Login + Flask-WTF (CSRF) |
-| **Email** | Flask-Mail (Gmail SMTP) |
-| **Frontend** | Jinja2 Templates, Vanilla CSS, JavaScript |
-| **Icons** | Remix Icon (CDN) |
-| **Charts** | Chart.js 4.4 |
-| **Fonts** | Google Fonts (Inter, Outfit) |
-| **Deployment** | Render (Gunicorn + PostgreSQL) |
-| **ML** | scikit-learn (recommendation engine) |
-
----
-
-## 📁 Project Structure
-
-```
-ecotrack/
-├── app.py                    # Main Flask app (routes, factory)
-├── admin.py                  # Admin Blueprint (all admin routes)
-├── models.py                 # Database models (User, Activity, etc.)
-├── config.py                 # App configuration
-├── carbon_engine.py          # Emission calculation engine
-├── recommendation_engine.py  # AI recommendation engine
-├── requirements.txt          # Python dependencies
-├── render.yaml               # Render deployment config
-├── build.sh                  # Render build script
-├── .env.example              # Environment variable template
-├── .gitignore
-│
-├── static/
-│   ├── css/style.css         # Full design system (2000+ lines)
-│   ├── js/app.js             # Frontend JavaScript
-│   └── images/logo.png       # EcoTrack logo
-│
-├── templates/
-│   ├── base.html             # User layout (navbar, footer)
-│   ├── index.html            # Landing page
-│   ├── login.html            # Login form
-│   ├── register.html         # Registration form
-│   ├── verification_pending.html
-│   ├── email_verify.html     # Verification email template
-│   ├── dashboard.html        # User dashboard
-│   ├── calculator.html       # Carbon calculator
-│   ├── recommendations.html  # Eco tips
-│   ├── progress.html         # Progress reports
-│   ├── goals.html            # Goal management
-│   ├── leaderboard.html      # Eco leaderboard
-│   ├── profile.html          # User profile
-│   │
-│   └── admin/                # Admin Portal templates
-│       ├── admin_base.html   # Admin layout (sidebar)
-│       ├── dashboard.html    # Admin dashboard
-│       ├── users.html        # User management
-│       ├── user_detail.html  # User detail view
-│       ├── emission_factors.html
-│       ├── recommendations.html
-│       ├── challenges.html
-│       ├── notifications.html
-│       └── analytics.html
-│
-├── tests/
-│   └── test_carbon_engine.py # Unit tests
-│
-└── docs/
-    ├── SRS.md                # Software Requirements Specification
-    └── diagrams.md           # UML Diagrams
-```
-
----
-
-## 🚀 Installation & Setup
-
-### Prerequisites
-
-- Python 3.10+
-- Git
-- Gmail account with [App Password](https://myaccount.google.com/apppasswords) (for email verification)
-
-### Local Development
+Use Python 3.12+ and Git. CI currently runs on Python 3.12.
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/ecotrack.git
-cd ecotrack
-
-# 2. Create virtual environment
+git clone https://github.com/Kishkindhan-A/Eco-Track.git
+cd Eco-Track
 python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS/Linux
-source venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Set environment variables
-# Windows PowerShell:
-$env:MAIL_USERNAME="your-email@gmail.com"
-$env:MAIL_PASSWORD="your-gmail-app-password"
-
-# macOS/Linux:
-export MAIL_USERNAME="your-email@gmail.com"
-export MAIL_PASSWORD="your-gmail-app-password"
-
-# 5. Run the application
-python app.py
 ```
 
-The app will be running at **http://127.0.0.1:5000**
+Activate the environment:
 
-### Default Admin Account
-
-| Field | Value |
-|-------|-------|
-| Username | `admin` |
-| Password | Set privately using `python manage.py create-admin --email you@example.com` |
-
-> ⚠️ **Change the admin password after first login in production.**
-
----
-
-## ☁️ Deployment
-
-### Deploy to Render (Recommended)
-
-1. **Push to GitHub**
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/ecotrack.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-2. **Deploy on Render**
-   - Go to [render.com](https://render.com) → Sign up with GitHub
-   - Click **New +** → **Blueprint**
-   - Connect your `ecotrack` repository
-   - Render auto-detects `render.yaml` and creates:
-     - ✅ Web Service (Python + Gunicorn)
-     - ✅ PostgreSQL Database (free tier)
-   - Set environment variables:
-     - `MAIL_USERNAME` = your Gmail address
-     - `MAIL_PASSWORD` = your Gmail App Password
-   - Click **Apply** → Wait ~3-5 minutes
-
-3. Your app will be live at `https://ecotrack-xxxx.onrender.com` 🎉
-
----
-
-## 🛡️ Admin Portal
-
-Access the admin portal by:
-
-1. Log in with admin credentials
-2. Click the purple **🛡️ Admin** badge in the navbar
-3. Or navigate directly to `/admin/`
-
-### Admin Pages
-
-| Page | URL | Description |
-|------|-----|-------------|
-| Dashboard | `/admin/` | Platform overview with stats and charts |
-| Users | `/admin/users` | Search, manage, suspend/delete users |
-| Emission Factors | `/admin/emission-factors` | CRUD carbon calculation factors |
-| Recommendations | `/admin/recommendations` | Manage eco tips |
-| Challenges | `/admin/challenges` | Create eco challenges & rewards |
-| Notifications | `/admin/notifications` | Send announcements to users |
-| Analytics | `/admin/analytics` | Charts, reports, CSV export |
-
----
-
-## 📸 Screenshots
-
-### Landing Page
-> Premium dark theme with glassmorphism, gradient animations, and feature cards.
-
-### User Dashboard
-> Personalized stats, weekly trend chart, category breakdown, eco score, tips, and badges.
-
-### Carbon Calculator
-> 5-category tabs (Transport, Electricity, Food, Waste, Shopping) with live emission preview.
-
-### Admin Dashboard
-> Platform-wide stats with user growth chart, emission sources, and audit log.
-
-### Admin User Management
-> Searchable user table with status badges and action buttons.
-
----
-
-## 🔌 API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/calculate` | Calculate and log carbon emission |
-| `GET` | `/api/activities/recent` | Get recent user activities |
-| `DELETE` | `/api/activities/<id>` | Delete an activity |
-| `POST` | `/api/goals/<id>/complete` | Mark a goal as complete |
-| `GET` | `/admin/analytics/export-users` | Export users as CSV |
-| `GET` | `/admin/analytics/export-activities` | Export activities as CSV |
-
----
-
-## 🗄️ Database Schema
-
+```powershell
+# Windows PowerShell
+.\venv\Scripts\Activate.ps1
 ```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│    Users     │────→│  Activities  │     │    Goals     │
-│──────────────│     │──────────────│     │──────────────│
-│ id           │     │ id           │     │ id           │
-│ username     │     │ user_id (FK) │     │ user_id (FK) │
-│ email        │     │ category     │     │ title        │
-│ password     │     │ activity_type│     │ target_kg    │
-│ is_admin     │     │ carbon_kg    │     │ status       │
-│ is_verified  │     │ date         │     │ start/end    │
-│ is_suspended │     └──────────────┘     └──────────────┘
-│ eco_points   │
-└──────┬───────┘     ┌──────────────┐     ┌──────────────┐
-       │             │CarbonRecords │     │    Badges    │
-       └────────────→│──────────────│     │──────────────│
-                     │ daily totals │     │ user_id (FK) │
-                     │ per category │     │ name, icon   │
-                     └──────────────┘     └──────────────┘
-
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│EmissionFactor│     │  Challenges  │     │Notifications │
-│──────────────│     │──────────────│     │──────────────│
-│ category     │     │ title        │     │ title        │
-│ activity_type│     │ category     │     │ message      │
-│ factor       │     │ reward_pts   │     │ type         │
-│ unit, label  │     │ status       │     │ created_by   │
-└──────────────┘     └──────────────┘     └──────────────┘
-
-┌──────────────┐     ┌──────────────┐
-│Recommendation│     │  AuditLog    │
-│──────────────│     │──────────────│
-│ category     │     │ admin_id     │
-│ title        │     │ action       │
-│ savings_kg   │     │ target_type  │
-│ difficulty   │     │ details      │
-└──────────────┘     └──────────────┘
-```
-
----
-
-## 🧪 Testing
 
 ```bash
-# Run unit tests
-python -m unittest tests.test_carbon_engine -v
-
-# Expected output: 21 tests passed
+# macOS / Linux
+source venv/bin/activate
 ```
 
----
+```bash
+python -m pip install -r requirements.txt
+```
 
-## 🌱 Carbon Emission Categories
+### 2. Configure the environment
 
-| Category | Example Activities | Unit |
-|----------|-------------------|------|
-| 🚗 Transport | Car (Petrol/Diesel/Electric), Bus, Train, Flight, Bicycle | km |
-| ⚡ Electricity | Grid electricity, Solar, AC, Heating | kWh / hours |
-| 🍽️ Food | Beef, Chicken, Fish, Vegetables, Dairy, Rice | kg |
-| 🗑️ Waste | Landfill, Recycling, Composting, E-waste | kg |
-| 🛍️ Shopping | Clothing, Electronics, Furniture, Books | items |
+Copy `.env.example` to `.env`:
 
----
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
 
-## 🏆 Gamification System
+```bash
+# macOS / Linux
+cp .env.example .env
+```
 
-| Feature | How It Works |
-|---------|-------------|
-| **Eco Points** | Earn points by logging activities and completing goals |
-| **Badges** | Unlock achievements like "Green Starter", "Carbon Tracker" |
-| **Leaderboard** | Compete with other users globally |
-| **Challenges** | Admin-created eco challenges with reward points |
-| **Goals** | Personal carbon reduction targets with progress tracking |
+Generate a signing secret and put the output in `SECRET_KEY` inside `.env`:
 
----
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
 
-## 👥 Team
+Set `MAIL_USERNAME` and `MAIL_PASSWORD` to enable verification emails. For Gmail, use an [App Password](https://myaccount.google.com/apppasswords) rather than your regular account password.
 
-- **Developer** — K. Kishkindhan
+For local development without email delivery, set `ALLOW_LOCAL_VERIFICATION=true` in `.env`. This exposes verification links on the local pending page; use only in a private development environment. Production ignores this setting.
 
----
+### 3. Create an administrator
 
-## 📄 License
+```bash
+python manage.py create-admin --email you@example.com --username admin
+```
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+The command prompts privately for a password and confirmation. Use 15 to 128 characters. **There is no default administrator or shared password.** Administrator accounts created through this command are verified and ready to sign in.
 
----
+### 4. Run
 
-<p align="center">
-  <strong>🌿 EcoTrack — Making the planet greener, one step at a time.</strong>
-</p>
+```bash
+python -m flask --app app run --port 5000
+```
 
+Open [EcoTrack locally](http://127.0.0.1:5000). The app creates its SQLite database and seeds initial emission factors, recommendations, and challenges on startup.
 
-## Secure setup
+## Configuration
 
-Use Python 3.12+ and a virtual environment, then `pip install -r requirements.txt`.
-Copy `.env.example` to `.env`, generate a secret with `python -c "import secrets; print(secrets.token_hex(32))"`, and configure SMTP before accepting registrations.
-Start locally with `python -m flask --app app run --port 5000`.
-Create your administrator with `python manage.py create-admin --email you@example.com`.
-Recover a password locally with `python manage.py reset-password --email you@example.com`.
-Both commands prompt privately for the new password. No default administrator is created.
-An existing administrator must grant admin roles; registration never grants privileges by email address.
+Values are loaded from the environment and `.env`; existing environment variables take precedence.
 
-For production, set `APP_ENV=production`, a random `SECRET_KEY`, `DATABASE_URL`, and working `MAIL_USERNAME` / `MAIL_PASSWORD`.
-Serve over HTTPS with Gunicorn on Linux. Secure cookies require HTTPS.
-Optional `ADMIN_EMAIL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` bootstrap a new administrator once; remove the password from the environment after provisioning.
-Never commit `.env`, databases, `.local-secret`, or `.local-credentials*`.
-Local verification links are disabled by default; `ALLOW_LOCAL_VERIFICATION=true` enables them only outside production.
-Verification links expire after one hour and can be used only once.
+| Variable | Purpose |
+| --- | --- |
+| `APP_ENV` | `development` locally; `production` enables secure cookies and HSTS. |
+| `SECRET_KEY` | Session and verification-link signing key. Required in production; local development generates `.local-secret` if omitted. |
+| `DATABASE_URL` | PostgreSQL connection string in production. Defaults to the local `carbon_tracker.db` SQLite database. |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials for verification email. |
+| `MAIL_SERVER`, `MAIL_PORT` | Default to `smtp.gmail.com` and `587`. |
+| `MAIL_USE_TLS`, `MAIL_USE_SSL` | Default to `true` and `false`, respectively. |
+| `MAIL_DEFAULT_SENDER` | Optional sender address; otherwise uses the mail username or app fallback. |
+| `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Optional one-time admin provisioning for a new email. Username defaults to `admin`; provisioning requires a password of at least 15 characters. Remove the password after provisioning. |
+| `ALLOW_LOCAL_VERIFICATION` | Defaults to `false`. Enables local verification links outside production only. |
 
-Run all checks with `python -m unittest discover -s tests -v` and `pip-audit -r requirements.txt`.
-CI runs both on pushes and pull requests. Back up the database before upgrades.
-Rate limiting uses the shared SQL database and allows 20 authentication requests per IP or identifier per 15 minutes.
-At larger scale use a dedicated distributed limiter and configure trusted reverse proxies carefully.
-The CSP retains inline script/style support for the existing templates; nonce-based CSP and MFA are future hardening work.
-SMTP delivery and production hosting must be validated using the deployment provider's credentials.
+To recover an existing account's password from the server:
 
-Security resources:
-- Flask: https://flask.palletsprojects.com/en/stable/web-security/
-- OWASP Authentication: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+```bash
+python manage.py reset-password --email you@example.com
+```
 
+This is an operator command; the app does not provide a self-service password-reset email flow.
 
-## Browser validation
+## Admin portal
 
-The refreshed UI includes a public commute estimator, responsive navigation, dashboard shortcuts, first-use chart prompts, password visibility controls, and a personal CSV export.
-Run `pip install playwright`, `python -m playwright install chromium`, and `python tests/browser_smoke.py`.
-The browser test launches a separate server on port 5001 with a temporary database; it never changes your local accounts or activity history. Screenshots are saved in the ignored `artifacts/` folder.
+Sign in as a verified, active administrator and use the **Admin** button or visit `/admin/`. An existing administrator can grant or revoke roles. Public registration never grants admin access based on an email address.
+
+| Page | Path |
+| --- | --- |
+| Dashboard | `/admin/` |
+| Users | `/admin/users` |
+| Emission factors | `/admin/emission-factors` |
+| Recommendations | `/admin/recommendations` |
+| Challenges | `/admin/challenges` |
+| Announcements | `/admin/notifications` |
+| Analytics and exports | `/admin/analytics` |
+
+## Security
+
+- Passwords are stored as Werkzeug hashes. Public registration accepts passwords of 15 to 128 characters.
+- Cookie-authenticated writes require CSRF protection, including JSON APIs and logout.
+- Email-verification links are signed, single-use, and expire after one hour.
+- Authentication endpoints have database-backed limits of 20 requests per IP or identifier per 15 minutes.
+- Suspended or unverified accounts cannot retain authenticated access.
+- Login redirects are restricted to local paths.
+- Response headers include a Content Security Policy, frame protection, MIME protection, and a referrer policy. Production adds HSTS and secure cookies.
+- User CSV export is scoped to the signed-in account and escapes spreadsheet formula prefixes.
+- Activity notes are escaped when displayed in the calculator.
+- `.env`, databases, `.local-secret`, `.local-credentials*`, and browser artifacts are excluded from Git.
+
+The current CSP permits inline scripts and styles for the existing templates. Nonce-based CSP, MFA, and a dedicated distributed rate limiter remain further hardening options. Configure trusted proxies deliberately; the limiter does not trust forwarded IP headers. Back up the database before upgrades; automatic table creation does not replace schema migrations.
+
+Implementation references: [Flask security guidance](https://flask.palletsprojects.com/en/stable/web-security/) and [OWASP authentication guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+
+## Testing
+
+### Backend and security tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The current suite contains **40 tests**, covering calculations, recommendations, registration, verification, access control, CSRF, redirects, throttling, page rendering, and CSV isolation.
+
+### Playwright browser tests
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+On Linux CI, install Chromium system dependencies with `python -m playwright install --with-deps chromium`.
+
+The browser test starts a separate server on port **5001** with a temporary SQLite database and generated test credentials. It checks the public estimator, login, password toggle, activity creation and deletion, note escaping, CSV download, goal creation, main pages, mobile navigation, and JavaScript errors. Screenshots are written to `artifacts/`; your local account and activity history are unchanged.
+
+### Dependency audit and CI
+
+```bash
+python -m pip install pip-audit
+python -m pip_audit -r requirements.txt
+```
+
+[GitHub Actions](https://github.com/Kishkindhan-A/Eco-Track/actions/workflows/ci.yml) runs backend tests, the dependency audit, and Playwright on pushes and pull requests, then uploads browser screenshots. Check the linked run for the latest result.
+
+## Deployment
+
+The repository includes a [Render Blueprint](render.yaml) with a Python web service, Gunicorn startup command, and PostgreSQL database configuration.
+
+1. Connect this repository to a Render Blueprint and review the resource settings for your account.
+2. Set working SMTP credentials and the optional initial administrator variables. The Blueprint generates `SECRET_KEY` and connects `DATABASE_URL`.
+3. Keep `APP_ENV=production` and serve the application through HTTPS; production cookies require it.
+4. After provisioning, remove `ADMIN_PASSWORD`. Validate sign-in, verification email delivery, activity logging, exports, and admin access on the deployed URL.
+
+The configured Linux startup command is:
+
+```bash
+gunicorn app:app --bind 0.0.0.0:$PORT
+```
+
+The included database configuration requests the `free` plan; adjust it if unavailable for your account. A production deployment and working SMTP service must be configured separately. Charts, fonts, and icons load from external CDNs and require network access.
+
+## Project structure
+
+```text
+Eco-Track/
+|-- app.py                       # Application factory, routes, initial seed data
+|-- admin.py                     # Admin blueprint and management routes
+|-- models.py                    # SQLAlchemy data models
+|-- config.py                    # Environment, database, mail, session configuration
+|-- security.py                  # Authentication throttling and response headers
+|-- manage.py                    # Private admin provisioning and password recovery
+|-- carbon_engine.py             # Emission factors and calculations
+|-- recommendation_engine.py     # Rule-based recommendations
+|-- requirements.txt             # Pinned runtime dependencies
+|-- render.yaml / build.sh       # Deployment configuration
+|-- .env.example                 # Environment template
+|-- .github/workflows/ci.yml     # Tests, audit, browser validation
+|-- static/
+|   |-- css/style.css            # Base styles
+|   |-- css/refresh.css          # Refreshed responsive theme
+|   |-- js/app.js                # Shared navigation and interactions
+|   `-- images/logo.png
+|-- templates/                   # Public and authenticated Jinja pages
+|   `-- admin/                   # Admin portal pages
+|-- tests/
+|   |-- test_carbon_engine.py
+|   |-- test_routes.py
+|   |-- test_security.py
+|   `-- browser_smoke.py
+`-- docs/
+    |-- SRS.md                   # Requirements document
+    |-- diagrams.md              # Design diagrams
+    `-- screenshots/             # README preview images
+```
+
+## API reference
+
+All endpoints below require login. Write requests also require a valid CSRF token; JavaScript clients send it in the `X-CSRFToken` header. Administrator exports additionally require admin access.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/calculate` | Calculate and save an activity. |
+| `GET` | `/api/activities/recent` | Return the current user's ten most recent activities. |
+| `DELETE` | `/api/activities/<id>` | Delete an activity owned by the current user. |
+| `GET` | `/api/activities/export` | Download the current user's activity history as CSV. |
+| `POST` | `/api/goals/<id>/complete` | Mark a goal complete. |
+| `GET` | `/admin/analytics/export-users` | Export users for administrators. |
+| `GET` | `/admin/analytics/export-activities` | Export activities for administrators. |
+
+## Contributing
+
+Keep changes focused, add appropriate regression coverage, and run backend tests and the browser smoke test before opening a pull request. Never include passwords, mail credentials, local databases, or real user exports in commits.
+
+## Author
+
+Developed by **K. Kishkindhan**. [Repository](https://github.com/Kishkindhan-A/Eco-Track)
