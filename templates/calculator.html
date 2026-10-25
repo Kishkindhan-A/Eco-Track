@@ -4,25 +4,25 @@
 {% block content %}
 <div class="container">
     <div class="page-header animate-in">
-        <h1><i class="ri-calculator-line" style="color: var(--primary-400);"></i> Carbon <span class="text-gradient">Calculator</span></h1>
+        <h1><i aria-hidden="true" class="ri-calculator-line" style="color: var(--primary-400);"></i> Carbon <span class="text-gradient">Calculator</span></h1>
         <p>Log your daily activities and see their carbon impact instantly.</p>
     </div>
 
     <div class="calculator-layout">
         <div class="calc-form card animate-in">
-            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Log Activity</h3>
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-add-circle-line"></i> Log Activity</h3>
 
             <div class="category-tabs" id="category-tabs">
-                <button class="category-tab active" data-category="transport" id="tab-transport"><i class="ri-car-line"></i> Transport</button>
-                <button class="category-tab" data-category="electricity" id="tab-electricity"><i class="ri-flashlight-line"></i> Electricity</button>
-                <button class="category-tab" data-category="food" id="tab-food"><i class="ri-restaurant-line"></i> Food</button>
-                <button class="category-tab" data-category="waste" id="tab-waste"><i class="ri-delete-bin-line"></i> Waste</button>
-                <button class="category-tab" data-category="shopping" id="tab-shopping"><i class="ri-shopping-bag-line"></i> Shopping</button>
+                <button class="category-tab active" data-category="transport" id="tab-transport"><i aria-hidden="true" class="ri-car-line"></i> Transport</button>
+                <button class="category-tab" data-category="electricity" id="tab-electricity"><i aria-hidden="true" class="ri-flashlight-line"></i> Electricity</button>
+                <button class="category-tab" data-category="food" id="tab-food"><i aria-hidden="true" class="ri-restaurant-line"></i> Food</button>
+                <button class="category-tab" data-category="waste" id="tab-waste"><i aria-hidden="true" class="ri-delete-bin-line"></i> Waste</button>
+                <button class="category-tab" data-category="shopping" id="tab-shopping"><i aria-hidden="true" class="ri-shopping-bag-line"></i> Shopping</button>
             </div>
 
             <form id="calc-form">
                 <div class="form-group">
-                    <label class="form-label" for="activity_type"><i class="ri-list-check"></i> Activity Type</label>
+                    <label class="form-label" for="activity_type"><i aria-hidden="true" class="ri-list-check"></i> Activity Type</label>
                     <select class="form-select" id="activity_type" required>
                         <option value="">Select activity...</option>
                     </select>
@@ -30,27 +30,27 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="value"><i class="ri-hashtag"></i> Quantity</label>
+                        <label class="form-label" for="value"><i aria-hidden="true" class="ri-hashtag"></i> Quantity</label>
                         <input type="number" class="form-input" id="value" step="0.1" min="0" placeholder="e.g., 50" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="unit-display"><i class="ri-ruler-line"></i> Unit</label>
+                        <label class="form-label" for="unit-display"><i aria-hidden="true" class="ri-ruler-line"></i> Unit</label>
                         <input type="text" class="form-input" id="unit-display" readonly placeholder="—" style="opacity: 0.7;">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="activity-date"><i class="ri-calendar-line"></i> Date</label>
+                    <label class="form-label" for="activity-date"><i aria-hidden="true" class="ri-calendar-line"></i> Date</label>
                     <input type="date" class="form-input" id="activity-date">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="notes"><i class="ri-sticky-note-line"></i> Notes (optional)</label>
+                    <label class="form-label" for="notes"><i aria-hidden="true" class="ri-sticky-note-line"></i> Notes (optional)</label>
                     <input type="text" class="form-input" id="notes" placeholder="e.g., Daily commute to office">
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block" id="calc-submit-btn">
-                    <i class="ri-add-line"></i> Calculate & Log
+                    <i aria-hidden="true" class="ri-add-line"></i> Calculate & Log
                 </button>
             </form>
 
@@ -64,7 +64,7 @@
         <div>
             <div class="card animate-in" id="result-card" style="display: none; margin-bottom: var(--space-lg);">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="ri-checkbox-circle-line" style="color: var(--primary-400);"></i> Activity Logged!</h3>
+                    <h3 class="card-title"><i aria-hidden="true" class="ri-checkbox-circle-line" style="color: var(--primary-400);"></i> Activity Logged!</h3>
                 </div>
                 <div class="result-display">
                     <div class="result-value" id="result-carbon">0.0</div>
@@ -80,11 +80,11 @@
 
             <div class="card animate-in">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="ri-file-list-3-line" style="color: var(--info-400);"></i> Recent Activities</h3>
+                    <h3 class="card-title"><i aria-hidden="true" class="ri-file-list-3-line" style="color: var(--info-400);"></i> Recent Activities</h3>
                 </div>
                 <div class="activity-list" id="activity-list">
                     <div class="empty-state">
-                        <div class="empty-icon"><i class="ri-edit-line"></i></div>
+                        <div class="empty-icon"><i aria-hidden="true" class="ri-edit-line"></i></div>
                         <p>No activities logged yet. Start tracking!</p>
                     </div>
                 </div>
@@ -98,11 +98,11 @@
 <script>
 const FACTORS = JSON.parse({{ factors|tojson }});
 const CATEGORY_ICONS = {
-    transport: '<i class="ri-car-line"></i>',
-    electricity: '<i class="ri-flashlight-line"></i>',
-    food: '<i class="ri-restaurant-line"></i>',
-    waste: '<i class="ri-delete-bin-line"></i>',
-    shopping: '<i class="ri-shopping-bag-line"></i>'
+    transport: '<i aria-hidden="true" class="ri-car-line"></i>',
+    electricity: '<i aria-hidden="true" class="ri-flashlight-line"></i>',
+    food: '<i aria-hidden="true" class="ri-restaurant-line"></i>',
+    waste: '<i aria-hidden="true" class="ri-delete-bin-line"></i>',
+    shopping: '<i aria-hidden="true" class="ri-shopping-bag-line"></i>'
 };
 
 let currentCategory = 'transport';
@@ -167,7 +167,7 @@ document.getElementById('calc-form').addEventListener('submit', async (e) => {
 
     const btn = document.getElementById('calc-submit-btn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Calculating...';
+    btn.innerHTML = '<i aria-hidden="true" class="ri-loader-4-line ri-spin"></i> Calculating...';
 
     try {
         const response = await fetch('/api/calculate', {
@@ -192,7 +192,7 @@ document.getElementById('calc-form').addEventListener('submit', async (e) => {
         alert('Network error. Please try again.');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="ri-add-line"></i> Calculate & Log';
+        btn.innerHTML = '<i aria-hidden="true" class="ri-add-line"></i> Calculate & Log';
     }
 });
 
@@ -202,21 +202,21 @@ async function loadRecentActivities() {
         const activities = await response.json();
         const list = document.getElementById('activity-list');
         if (activities.length === 0) {
-            list.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ri-edit-line"></i></div><p>No activities logged yet. Start tracking!</p></div>`;
+            list.innerHTML = `<div class="empty-state"><div class="empty-icon"><i aria-hidden="true" class="ri-edit-line"></i></div><p>No activities logged yet. Start tracking!</p></div>`;
             return;
         }
         const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         list.innerHTML = activities.map(a => `
             <div class="activity-item" id="activity-${a.id}">
                 <div class="activity-info">
-                    <span class="activity-category-icon">${CATEGORY_ICONS[a.category] || '<i class="ri-pushpin-line"></i>'}</span>
+                    <span class="activity-category-icon">${CATEGORY_ICONS[a.category] || '<i aria-hidden="true" class="ri-pushpin-line"></i>'}</span>
                     <div class="activity-details">
                         <h4>${escapeHTML(a.activity_type.replace(/_/g, ' '))}</h4>
                         <p>${a.value} ${escapeHTML(a.unit)} • ${escapeHTML(a.date)}${a.notes ? ' • ' + escapeHTML(a.notes) : ''}</p>
                     </div>
                 </div>
                 <span class="activity-carbon">${a.carbon_kg.toFixed(2)} kg</span>
-                <button class="activity-delete" onclick="deleteActivity(${a.id})" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                <button class="activity-delete" onclick="deleteActivity(${a.id})" title="Delete"><i aria-hidden="true" class="ri-delete-bin-line"></i></button>
             </div>
         `).join('');
     } catch (err) { console.error('Failed to load activities:', err); }

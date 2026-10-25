@@ -83,3 +83,23 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['carbon_kg'], 2.1)
 
+
+    def test_export_requires_login(self):
+        self.assertEqual(self.client.get('/api/activities/export').status_code,302)
+
+    def test_export_only_own_activities_and_escapes_formulas(self):
+        from models import Activity
+        from datetime import date
+        self.login()
+        user = User.query.first()
+        other = User(username='other', email='other@example.com',is_verified=True)
+        other.set_password('another secure password')
+        db.session.add(other)
+        db.session.flush()
+        for owner, notes in [(user.id, '=SUM(1,2)'), (other.id, 'PRIVATE OTHER DATA')]:
+            db.session.add(Activity(user_id=owner,category='transport',activity_type='walking',value=1,unit='km',carbon_kg=0,date=date.today(),notes=notes))
+        db.session.commit()
+        response = self.client.get('/api/activities/export')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b"'=SUM",response.data)
+        self.assertNotIn(b'PRIVATE OTHER DATA',response.data)

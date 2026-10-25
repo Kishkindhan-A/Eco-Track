@@ -3,29 +3,29 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-bar-chart-grouped-line"></i> Analytics & Reports</h1>
+    <h1><i aria-hidden="true" class="ri-bar-chart-grouped-line"></i> Analytics & Reports</h1>
     <p>Platform-wide statistics and exportable data</p>
 </div>
 
 <!-- Summary -->
 <div class="admin-stats-grid">
     <div class="admin-stat-card stat-blue">
-        <div class="admin-stat-icon"><i class="ri-group-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-group-line"></i></div>
         <div class="admin-stat-value">{{ total_users }}</div>
         <div class="admin-stat-label">Total Users</div>
     </div>
     <div class="admin-stat-card stat-green">
-        <div class="admin-stat-icon"><i class="ri-cloud-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-cloud-line"></i></div>
         <div class="admin-stat-value">{{ total_co2 }}</div>
         <div class="admin-stat-label">Total CO₂ (kg)</div>
     </div>
     <div class="admin-stat-card stat-purple">
-        <div class="admin-stat-icon"><i class="ri-focus-3-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-focus-3-line"></i></div>
         <div class="admin-stat-value">{{ total_goals }}</div>
         <div class="admin-stat-label">Total Goals</div>
     </div>
     <div class="admin-stat-card stat-amber">
-        <div class="admin-stat-icon"><i class="ri-checkbox-circle-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-checkbox-circle-line"></i></div>
         <div class="admin-stat-value">{{ completed_goals }}</div>
         <div class="admin-stat-label">Goals Completed</div>
     </div>
@@ -34,35 +34,35 @@
 <!-- Charts -->
 <div class="grid-2" style="margin-top: var(--space-xl);">
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-user-add-line" style="color: var(--info-400);"></i> User Signups (90 Days)</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-user-add-line" style="color: var(--info-400);"></i> User Signups (90 Days)</h3></div>
         <div class="chart-container"><canvas id="signupChart"></canvas></div>
     </div>
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-trophy-line" style="color: var(--accent-400);"></i> Top Users by Eco Points</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-trophy-line" style="color: var(--accent-400);"></i> Top Users by Eco Points</h3></div>
         <div class="chart-container"><canvas id="topUsersChart"></canvas></div>
     </div>
 </div>
 
 <div class="grid-2" style="margin-top: var(--space-xl);">
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--primary-400);"></i> Emissions by Category</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-pie-chart-2-line" style="color: var(--primary-400);"></i> Emissions by Category</h3></div>
         <div class="chart-container"><canvas id="catPieChart"></canvas></div>
     </div>
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-line-chart-line" style="color: var(--info-400);"></i> Weekly CO₂ Trend (12 Weeks)</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-line-chart-line" style="color: var(--info-400);"></i> Weekly CO₂ Trend (12 Weeks)</h3></div>
         <div class="chart-container"><canvas id="weeklyCO2Chart"></canvas></div>
     </div>
 </div>
 
 <!-- Export -->
 <div class="card" style="margin-top: var(--space-xl);">
-    <div class="card-header"><h3 class="card-title"><i class="ri-download-2-line"></i> Export Data</h3></div>
+    <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-download-2-line"></i> Export Data</h3></div>
     <div style="display: flex; gap: var(--space-md); flex-wrap: wrap; padding: var(--space-md) 0;">
         <a href="{{ url_for('admin.export_users_csv') }}" class="btn btn-secondary">
-            <i class="ri-file-excel-line"></i> Export Users (CSV)
+            <i aria-hidden="true" class="ri-file-excel-line"></i> Export Users (CSV)
         </a>
         <a href="{{ url_for('admin.export_activities_csv') }}" class="btn btn-secondary">
-            <i class="ri-file-excel-line"></i> Export Activities (CSV)
+            <i aria-hidden="true" class="ri-file-excel-line"></i> Export Activities (CSV)
         </a>
     </div>
 </div>

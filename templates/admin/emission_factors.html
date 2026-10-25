@@ -3,13 +3,13 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-flask-line"></i> Emission Factors</h1>
+    <h1><i aria-hidden="true" class="ri-flask-line"></i> Emission Factors</h1>
     <p>Manage carbon emission calculation factors</p>
 </div>
 
 <!-- Add New Factor -->
 <div class="card" style="margin-bottom: var(--space-xl);">
-    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Add New Factor</h3>
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-add-circle-line"></i> Add New Factor</h3>
     <form method="POST" action="{{ url_for('admin.emission_factors') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="admin-form-grid">
@@ -40,7 +40,7 @@
                 <input type="text" class="form-input" name="unit" placeholder="e.g., km, kWh, kg" required>
             </div>
             <div class="form-group" style="display: flex; align-items: flex-end;">
-                <button type="submit" class="btn btn-primary"><i class="ri-add-line"></i> Add Factor</button>
+                <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="ri-add-line"></i> Add Factor</button>
             </div>
         </div>
     </form>
@@ -55,7 +55,7 @@
 {% if cat_factors %}
 <div class="card" style="margin-bottom: var(--space-lg);">
     <div class="card-header">
-        <h3 class="card-title"><i class="{{ cat_icons[cat] }}" style="color: var(--primary-400);"></i> {{ cat|capitalize }}</h3>
+        <h3 class="card-title"><i aria-hidden="true" class="{{ cat_icons[cat] }}" style="color: var(--primary-400);"></i> {{ cat|capitalize }}</h3>
         <span class="status-badge badge-category">{{ cat_factors|length }} factors</span>
     </div>
     <div class="admin-table-wrapper">
@@ -70,17 +70,17 @@
                     <td>{{ ef.unit }}</td>
                     <td>
                         {% if ef.is_active %}
-                        <span class="status-badge badge-verified"><i class="ri-checkbox-circle-line"></i></span>
+                        <span class="status-badge badge-verified"><i aria-hidden="true" class="ri-checkbox-circle-line"></i></span>
                         {% else %}
-                        <span class="status-badge badge-suspended"><i class="ri-close-circle-line"></i></span>
+                        <span class="status-badge badge-suspended"><i aria-hidden="true" class="ri-close-circle-line"></i></span>
                         {% endif %}
                     </td>
                     <td>
                         <div class="admin-actions">
-                            <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ef-{{ ef.id }}')" title="Edit"><i class="ri-edit-line"></i></button>
+                            <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ef-{{ ef.id }}')" title="Edit"><i aria-hidden="true" class="ri-edit-line"></i></button>
                             <form method="POST" action="{{ url_for('admin.delete_emission_factor', ef_id=ef.id) }}" style="display:inline;" onsubmit="return confirm('Delete this factor?')">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i aria-hidden="true" class="ri-delete-bin-line"></i></button>
                             </form>
                         </div>
                     </td>
@@ -95,7 +95,7 @@
                             <input type="number" class="form-input" name="factor" value="{{ ef.factor }}" step="0.001">
                             <input type="text" class="form-input" name="unit" value="{{ ef.unit }}">
                             <label style="display:flex;align-items:center;gap:6px;color:var(--text-secondary);"><input type="checkbox" name="is_active" {% if ef.is_active %}checked{% endif %}> Active</label>
-                            <button type="submit" class="btn btn-sm btn-primary"><i class="ri-save-line"></i> Save</button>
+                            <button type="submit" class="btn btn-sm btn-primary"><i aria-hidden="true" class="ri-save-line"></i> Save</button>
                         </form>
                     </td>
                 </tr>

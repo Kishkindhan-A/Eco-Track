@@ -1,44 +1,18 @@
 {% extends 'base.html' %}
-{% block title %}Welcome{% endblock %}
-
+{% block title %}Small steps. Lasting impact.{% endblock %}
 {% block content %}
-<section class="hero">
-    <div class="hero-content">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EcoTrack Logo" style="width: 80px; height: 80px; margin: 0 auto var(--space-md); border-radius: 20px; object-fit: cover;">
-        <h1>Track Your <span class="text-gradient">Carbon Footprint</span></h1>
-        <p>Understand your impact on the planet. Get personalized insights and actionable tips to reduce your carbon emissions — one step at a time.</p>
-
-        <div class="hero-actions">
-            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg" id="hero-register-btn">
-                <i class="ri-rocket-2-line"></i> Get Started Free
-            </a>
-            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg" id="hero-login-btn">
-                <i class="ri-login-box-line"></i> Sign In
-            </a>
-        </div>
-
-        <div class="hero-features">
-            <div class="hero-feature animate-in">
-                <div class="feature-icon"><i class="ri-calculator-line" style="font-size: 2rem; color: var(--primary-400);"></i></div>
-                <h3>Carbon Calculator</h3>
-                <p>Calculate emissions from transport, electricity, food, waste, and shopping.</p>
-            </div>
-            <div class="hero-feature animate-in">
-                <div class="feature-icon"><i class="ri-brain-line" style="font-size: 2rem; color: var(--accent-400);"></i></div>
-                <h3>AI-Powered Tips</h3>
-                <p>Get personalized eco-friendly suggestions based on your habits.</p>
-            </div>
-            <div class="hero-feature animate-in">
-                <div class="feature-icon"><i class="ri-bar-chart-grouped-line" style="font-size: 2rem; color: var(--info-400);"></i></div>
-                <h3>Track Progress</h3>
-                <p>Visualize your carbon trends with interactive charts and reports.</p>
-            </div>
-            <div class="hero-feature animate-in">
-                <div class="feature-icon"><i class="ri-trophy-line" style="font-size: 2rem; color: var(--accent-500);"></i></div>
-                <h3>Gamification</h3>
-                <p>Earn eco points, unlock badges, and compete on the leaderboard.</p>
-            </div>
-        </div>
-    </div>
+<div class="landing-wrap">
+<section class="landing-hero">
+ <div class="hero-copy"><div class="eyebrow"><span></span> A little more mindful. A lot more green.</div><h1>Small steps.<br>Lasting <em>impact.</em></h1><p>Your everyday choices add up. Understand your carbon footprint, discover better habits, and make room for a greener tomorrow.</p><div class="landing-actions"><a class="btn btn-primary btn-lg" href="/register">Start your green journey &rarr;</a><a class="text-link" href="#quick-estimate">Try the calculator &darr;</a></div><div class="hero-note"><span class="mini-leaf">&#10003;</span> Free to start <span>&middot;</span> Five everyday categories <span>&middot;</span> Your pace</div></div>
+ <div class="impact-art" aria-label="Illustration of a greener planet"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><div class="land land-one"></div><div class="land land-two"></div><div class="land land-three"></div><div class="planet-line"></div></div><div class="floating-note note-top"><span class="note-symbol">&#8599;</span><div><strong>Better habits start here</strong><small>One conscious choice at a time</small></div></div><div class="floating-note note-bottom"><span class="note-symbol">&#10003;</span><div><strong>A lighter footprint</strong><small>Track &middot; learn &middot; improve</small></div></div><span class="art-spark spark-one">+</span><span class="art-spark spark-two">+</span><div class="art-caption">A better tomorrow is an everyday thing.</div></div>
 </section>
+<div class="category-ribbon"><span>MAKE EVERY CHOICE COUNT</span><span>&#8599; Transport</span><span>&#9728; Energy</span><span>&#9752; Food</span><span>&#8635; Waste</span><span>&#9671; Shopping</span></div>
+<section class="explore-section" id="explore"><div class="section-heading"><div><div class="eyebrow">YOUR PERSONAL CLIMATE COMPANION</div><h2>Less guesswork.<br>More good choices.</h2></div><p>Everything you need to turn awareness<br>into a little everyday action.</p></div><div class="explore-grid">
+<a href="#quick-estimate" class="explore-card"><span class="tile-icon mint">01 &nearr;</span><h3>Know your footprint</h3><p>See the impact of your commute and compare ways to travel.</p><span class="card-link">Try an estimate &rarr;</span></a>
+<a href="/recommendations" class="explore-card"><span class="tile-icon peach">02 &nearr;</span><h3>Find your next step</h3><p>Discover practical tips tailored to the activities you track.</p><span class="card-link">Explore eco tips &rarr;</span></a>
+<a href="/goals" class="explore-card"><span class="tile-icon lavender">03 &nearr;</span><h3>Build a greener routine</h3><p>Set a personal goal, join a challenge, and celebrate progress.</p><span class="card-link">Set your first goal &rarr;</span></a></div></section>
+<section class="estimate-panel" id="quick-estimate"><div><div class="eyebrow">TRY IT. NO ACCOUNT NEEDED.</div><h2>What does your<br>commute look like?</h2><p>Compare the estimated emissions for a single trip.<br>Small switches can make a difference.</p><a href="/register" class="text-link">Create an account to save your activities &rarr;</a></div><form id="estimate-form"><label for="trip-mode">How are you getting there?</label><select id="trip-mode" class="form-select">{% for key, item in transport_factors.items() %}<option value="{{ item.factor }}">{{ item.label }}</option>{% endfor %}</select><label for="trip-distance">Distance in kilometres</label><input class="form-input" id="trip-distance" type="number" min="0" max="1000000" step="0.1" value="10" required><button class="btn btn-primary" type="submit">Calculate my impact &rarr;</button><output id="estimate-result" aria-live="polite">Your estimate will appear here.</output><small>Estimates use the app's transport factors. Actual emissions vary.</small></form></section>
+<section class="how-section" id="how-it-works"><div class="eyebrow">PROGRESS, ONE DAY AT A TIME</div><h2>Your greener routine starts in three steps.</h2><div class="how-grid"><div><b>01</b><h3>Log your day</h3><p>Add a journey, a meal, or your energy use.</p></div><div><b>02</b><h3>See the bigger picture</h3><p>Explore your trends and discover opportunities.</p></div><div><b>03</b><h3>Make your next move</h3><p>Pick a goal and turn small actions into habits.</p></div></div><a href="/register" class="btn btn-primary btn-lg">Let's make a difference &rarr;</a></section>
+</div>
 {% endblock %}
+{% block scripts %}<script>document.getElementById('estimate-form').addEventListener('submit', e => { e.preventDefault(); const distance = Number(document.getElementById('trip-distance').value); const factor = Number(document.getElementById('trip-mode').value); document.getElementById('estimate-result').textContent = (distance * factor).toFixed(2) + ' kg CO2 for this trip'; });</script>{% endblock %}

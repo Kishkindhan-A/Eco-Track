@@ -4,13 +4,13 @@
 {% block content %}
 <div class="container">
     <div class="page-header animate-in">
-        <h1><i class="ri-line-chart-line" style="color: var(--primary-400);"></i> Progress <span class="text-gradient">Reports</span></h1>
+        <h1><i aria-hidden="true" class="ri-line-chart-line" style="color: var(--primary-400);"></i> Progress <span class="text-gradient">Reports</span></h1>
         <p>Visualize your carbon footprint trends over time.</p>
     </div>
 
     <div class="card animate-in" style="margin-bottom: var(--space-xl);">
         <div class="card-header">
-            <h3 class="card-title"><i class="ri-calendar-line" style="color: var(--primary-400);"></i> Monthly Trend (Last 30 Days)</h3>
+            <h3 class="card-title"><i aria-hidden="true" class="ri-calendar-line" style="color: var(--primary-400);"></i> Monthly Trend (Last 30 Days)</h3>
         </div>
         <div class="chart-container" style="height: 350px;">
             <canvas id="monthlyChart"></canvas>
@@ -20,7 +20,7 @@
     <div class="grid-2">
         <div class="card animate-in">
             <div class="card-header">
-                <h3 class="card-title"><i class="ri-bar-chart-2-line" style="color: var(--info-400);"></i> Weekly Totals (3 Months)</h3>
+                <h3 class="card-title"><i aria-hidden="true" class="ri-bar-chart-2-line" style="color: var(--info-400);"></i> Weekly Totals (3 Months)</h3>
             </div>
             <div class="chart-container">
                 <canvas id="weeklyAggChart"></canvas>
@@ -28,7 +28,7 @@
         </div>
         <div class="card animate-in">
             <div class="card-header">
-                <h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Category Trends</h3>
+                <h3 class="card-title"><i aria-hidden="true" class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Category Trends</h3>
             </div>
             <div class="chart-container">
                 <canvas id="categoryTrendChart"></canvas>

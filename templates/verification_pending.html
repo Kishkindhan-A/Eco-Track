@@ -5,7 +5,7 @@
 <div class="auth-container">
     <div class="auth-card animate-in" style="text-align: center;">
         <div class="auth-header">
-            <i class="ri-mail-send-line" style="font-size: 3.5rem; color: var(--primary-400);"></i>
+            <i aria-hidden="true" class="ri-mail-send-line" style="font-size: 3.5rem; color: var(--primary-400);"></i>
             <h1>Check Your Email</h1>
             <p>We've sent a verification link to</p>
         </div>
@@ -19,18 +19,18 @@
         {% if dev_token %}
         <div style="background: rgba(99, 102, 241, 0.12); border: 1px dashed rgba(99, 102, 241, 0.5); border-radius: var(--radius-md); padding: 16px; margin-bottom: var(--space-lg);">
             <p style="color: var(--text-primary); font-size: 0.9rem; margin-bottom: var(--space-sm);">
-                <i class="ri-key-2-line" style="color: #818cf8;"></i> <strong>Instant Verification Link:</strong>
+                <i aria-hidden="true" class="ri-key-2-line" style="color: #818cf8;"></i> <strong>Instant Verification Link:</strong>
             </p>
             <a href="{{ url_for('verify_email', token=dev_token) }}" class="btn btn-sm btn-primary" id="instant-verify-btn" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); text-decoration: none;">
-                <i class="ri-checkbox-circle-line"></i> Verify Email Now (Instant)
+                <i aria-hidden="true" class="ri-checkbox-circle-line"></i> Verify Email Now (Instant)
             </a>
         </div>
         {% endif %}
 
         <div style="color: var(--text-secondary); font-size: 0.95rem; line-height: 2.2; margin-bottom: var(--space-xl); text-align: left;">
-            <p><i class="ri-inbox-line" style="color: var(--primary-400); margin-right: 8px;"></i> Open your email inbox</p>
-            <p><i class="ri-link" style="color: var(--accent-400); margin-right: 8px;"></i> Click the verification link in the email</p>
-            <p><i class="ri-checkbox-circle-line" style="color: var(--primary-400); margin-right: 8px;"></i> Come back here and log in!</p>
+            <p><i aria-hidden="true" class="ri-inbox-line" style="color: var(--primary-400); margin-right: 8px;"></i> Open your email inbox</p>
+            <p><i aria-hidden="true" class="ri-link" style="color: var(--accent-400); margin-right: 8px;"></i> Click the verification link in the email</p>
+            <p><i aria-hidden="true" class="ri-checkbox-circle-line" style="color: var(--primary-400); margin-right: 8px;"></i> Come back here and log in!</p>
         </div>
 
         <div style="background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg);">
@@ -41,18 +41,18 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="email" value="{{ email }}">
                 <button type="submit" class="btn btn-secondary btn-sm" id="resend-btn">
-                    <i class="ri-refresh-line"></i> Resend Verification Email
+                    <i aria-hidden="true" class="ri-refresh-line"></i> Resend Verification Email
                 </button>
             </form>
         </div>
 
         <a href="{{ url_for('login') }}" class="btn btn-primary" id="go-to-login-btn">
-            <i class="ri-login-box-line"></i> Go to Login
+            <i aria-hidden="true" class="ri-login-box-line"></i> Go to Login
         </a>
 
         <div class="auth-footer" style="margin-top: var(--space-xl);">
             <p style="color: var(--text-tertiary); font-size: 0.8rem;">
-                <i class="ri-error-warning-line"></i> You must verify your email before you can log in.
+                <i aria-hidden="true" class="ri-error-warning-line"></i> You must verify your email before you can log in.
             </p>
         </div>
     </div>

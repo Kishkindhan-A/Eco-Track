@@ -3,13 +3,13 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-notification-3-line"></i> Notifications</h1>
+    <h1><i aria-hidden="true" class="ri-notification-3-line"></i> Notifications</h1>
     <p>Send announcements and tips to all users</p>
 </div>
 
 <!-- Send Notification -->
 <div class="card" style="margin-bottom: var(--space-xl);">
-    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-send-plane-fill"></i> Send Notification</h3>
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-send-plane-fill"></i> Send Notification</h3>
     <form method="POST" action="{{ url_for('admin.notifications') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="admin-form-grid">
@@ -31,7 +31,7 @@
                 </select>
             </div>
             <div class="form-group" style="display: flex; align-items: flex-end;">
-                <button type="submit" class="btn btn-primary"><i class="ri-send-plane-line"></i> Send to All Users</button>
+                <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="ri-send-plane-line"></i> Send to All Users</button>
             </div>
         </div>
     </form>
@@ -40,7 +40,7 @@
 <!-- Notification History -->
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title"><i class="ri-history-line"></i> Sent Notifications</h3>
+        <h3 class="card-title"><i aria-hidden="true" class="ri-history-line"></i> Sent Notifications</h3>
         <span class="status-badge badge-category">{{ notifications|length }} total</span>
     </div>
 
@@ -52,10 +52,10 @@
                 {% for n in notifications %}
                 <tr>
                     <td>
-                        {% if n.type == 'announcement' %}<span class="status-badge badge-admin"><i class="ri-megaphone-line"></i></span>
-                        {% elif n.type == 'tip' %}<span class="status-badge badge-verified"><i class="ri-lightbulb-line"></i></span>
-                        {% elif n.type == 'reminder' %}<span class="status-badge badge-pending"><i class="ri-alarm-line"></i></span>
-                        {% else %}<span class="status-badge badge-suspended"><i class="ri-alarm-warning-line"></i></span>{% endif %}
+                        {% if n.type == 'announcement' %}<span class="status-badge badge-admin"><i aria-hidden="true" class="ri-megaphone-line"></i></span>
+                        {% elif n.type == 'tip' %}<span class="status-badge badge-verified"><i aria-hidden="true" class="ri-lightbulb-line"></i></span>
+                        {% elif n.type == 'reminder' %}<span class="status-badge badge-pending"><i aria-hidden="true" class="ri-alarm-line"></i></span>
+                        {% else %}<span class="status-badge badge-suspended"><i aria-hidden="true" class="ri-alarm-warning-line"></i></span>{% endif %}
                     </td>
                     <td><strong>{{ n.title }}</strong></td>
                     <td style="max-width: 300px;">{{ n.message[:80] }}{% if n.message|length > 80 %}...{% endif %}</td>
@@ -64,7 +64,7 @@
                     <td>
                         <form method="POST" action="{{ url_for('admin.delete_notification', notif_id=n.id) }}" style="display:inline;" onsubmit="return confirm('Delete this notification?')">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></button>
+                            <button type="submit" class="btn btn-sm btn-danger"><i aria-hidden="true" class="ri-delete-bin-line"></i></button>
                         </form>
                     </td>
                 </tr>

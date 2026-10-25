@@ -3,13 +3,13 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-trophy-line"></i> Challenges & Rewards</h1>
+    <h1><i aria-hidden="true" class="ri-trophy-line"></i> Challenges & Rewards</h1>
     <p>Create eco challenges and reward campaigns for users</p>
 </div>
 
 <!-- Create Challenge -->
 <div class="card" style="margin-bottom: var(--space-xl);">
-    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-add-circle-line"></i> Create Challenge</h3>
+    <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-add-circle-line"></i> Create Challenge</h3>
     <form method="POST" action="{{ url_for('admin.challenges') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="admin-form-grid">
@@ -64,7 +64,7 @@
                 <input type="text" class="form-input" name="icon" value="ri-award-line" placeholder="ri-award-line">
             </div>
             <div class="form-group" style="display: flex; align-items: flex-end;">
-                <button type="submit" class="btn btn-primary"><i class="ri-add-line"></i> Create</button>
+                <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="ri-add-line"></i> Create</button>
             </div>
         </div>
     </form>
@@ -73,7 +73,7 @@
 <!-- Challenges List -->
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title"><i class="ri-list-check-2"></i> All Challenges</h3>
+        <h3 class="card-title"><i aria-hidden="true" class="ri-list-check-2"></i> All Challenges</h3>
         <span class="status-badge badge-category">{{ challenges|length }} total</span>
     </div>
 
@@ -82,7 +82,7 @@
     <div class="challenge-card" style="margin-bottom: var(--space-md); padding: var(--space-md); background: var(--bg-input); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-sm);">
             <div>
-                <h4 style="margin-bottom: var(--space-xs);"><i class="{{ ch.icon }}"></i> {{ ch.title }}</h4>
+                <h4 style="margin-bottom: var(--space-xs);"><i aria-hidden="true" class="{{ ch.icon }}"></i> {{ ch.title }}</h4>
                 <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ ch.description }}</p>
                 <div style="display: flex; gap: var(--space-md); margin-top: var(--space-sm); flex-wrap: wrap;">
                     <span class="status-badge badge-category">{{ ch.category }}</span>
@@ -90,23 +90,23 @@
                         {{ ch.status|capitalize }}
                     </span>
                     <span style="color: var(--text-tertiary); font-size: 0.8rem;">
-                        <i class="ri-calendar-line"></i> {{ ch.start_date.isoformat() }} → {{ ch.end_date.isoformat() }}
+                        <i aria-hidden="true" class="ri-calendar-line"></i> {{ ch.start_date.isoformat() }} → {{ ch.end_date.isoformat() }}
                     </span>
                     {% if ch.target_value %}
                     <span style="color: var(--text-tertiary); font-size: 0.8rem;">
-                        <i class="ri-flag-line"></i> Target: {{ ch.target_value }} {{ ch.target_unit }}
+                        <i aria-hidden="true" class="ri-flag-line"></i> Target: {{ ch.target_value }} {{ ch.target_unit }}
                     </span>
                     {% endif %}
                     <span style="color: var(--accent-400); font-size: 0.8rem;">
-                        <i class="ri-copper-coin-line"></i> {{ ch.reward_points }} pts
+                        <i aria-hidden="true" class="ri-copper-coin-line"></i> {{ ch.reward_points }} pts
                     </span>
                 </div>
             </div>
             <div class="admin-actions">
-                <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ch-{{ ch.id }}')" title="Edit"><i class="ri-edit-line"></i></button>
+                <button class="btn btn-sm btn-secondary" onclick="toggleEdit('ch-{{ ch.id }}')" title="Edit"><i aria-hidden="true" class="ri-edit-line"></i></button>
                 <form method="POST" action="{{ url_for('admin.delete_challenge', ch_id=ch.id) }}" style="display:inline;" onsubmit="return confirm('Delete this challenge?')">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-sm btn-danger"><i class="ri-delete-bin-line"></i></button>
+                    <button type="submit" class="btn btn-sm btn-danger"><i aria-hidden="true" class="ri-delete-bin-line"></i></button>
                 </form>
             </div>
         </div>
@@ -120,7 +120,7 @@
                 <select class="form-select" name="category"><option value="transport" {% if ch.category=='transport' %}selected{% endif %}>Transport</option><option value="electricity" {% if ch.category=='electricity' %}selected{% endif %}>Electricity</option><option value="food" {% if ch.category=='food' %}selected{% endif %}>Food</option><option value="waste" {% if ch.category=='waste' %}selected{% endif %}>Waste</option><option value="shopping" {% if ch.category=='shopping' %}selected{% endif %}>Shopping</option><option value="general" {% if ch.category=='general' %}selected{% endif %}>General</option></select>
                 <input type="number" class="form-input" name="reward_points" value="{{ ch.reward_points }}">
                 <select class="form-select" name="status"><option value="draft" {% if ch.status=='draft' %}selected{% endif %}>Draft</option><option value="active" {% if ch.status=='active' %}selected{% endif %}>Active</option><option value="completed" {% if ch.status=='completed' %}selected{% endif %}>Completed</option></select>
-                <button type="submit" class="btn btn-sm btn-primary"><i class="ri-save-line"></i> Save</button>
+                <button type="submit" class="btn btn-sm btn-primary"><i aria-hidden="true" class="ri-save-line"></i> Save</button>
             </form>
         </div>
     </div>

@@ -3,15 +3,15 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm" style="margin-bottom: var(--space-md);"><i class="ri-arrow-left-line"></i> Back to Users</a>
-    <h1><i class="ri-user-line"></i> {{ user.full_name or user.username }}</h1>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm" style="margin-bottom: var(--space-md);"><i aria-hidden="true" class="ri-arrow-left-line"></i> Back to Users</a>
+    <h1><i aria-hidden="true" class="ri-user-line"></i> {{ user.full_name or user.username }}</h1>
     <p>@{{ user.username }} • Joined {{ user.created_at.strftime('%d %B %Y') }}</p>
 </div>
 
 <div class="grid-2">
     <!-- Profile Info -->
     <div class="card">
-        <h3 class="card-title"><i class="ri-id-card-line"></i> Profile Info</h3>
+        <h3 class="card-title"><i aria-hidden="true" class="ri-id-card-line"></i> Profile Info</h3>
         <div class="admin-detail-list">
             <div class="detail-row"><span class="detail-label">Username</span><span>@{{ user.username }}</span></div>
             <div class="detail-row"><span class="detail-label">Email</span><span>{{ user.email }}</span></div>
@@ -21,10 +21,10 @@
             <div class="detail-row"><span class="detail-label">Total CO₂</span><span>{{ total_co2 }} kg</span></div>
             <div class="detail-row"><span class="detail-label">Status</span>
                 <span>
-                    {% if user.is_suspended %}<span class="status-badge badge-suspended"><i class="ri-forbid-line"></i> Suspended</span>
-                    {% elif user.is_verified %}<span class="status-badge badge-verified"><i class="ri-checkbox-circle-line"></i> Verified</span>
-                    {% else %}<span class="status-badge badge-pending"><i class="ri-time-line"></i> Pending</span>{% endif %}
-                    {% if user.is_admin %}<span class="status-badge badge-admin"><i class="ri-shield-star-line"></i> Admin</span>{% endif %}
+                    {% if user.is_suspended %}<span class="status-badge badge-suspended"><i aria-hidden="true" class="ri-forbid-line"></i> Suspended</span>
+                    {% elif user.is_verified %}<span class="status-badge badge-verified"><i aria-hidden="true" class="ri-checkbox-circle-line"></i> Verified</span>
+                    {% else %}<span class="status-badge badge-pending"><i aria-hidden="true" class="ri-time-line"></i> Pending</span>{% endif %}
+                    {% if user.is_admin %}<span class="status-badge badge-admin"><i aria-hidden="true" class="ri-shield-star-line"></i> Admin</span>{% endif %}
                 </span>
             </div>
         </div>
@@ -33,14 +33,14 @@
             <form method="POST" action="{{ url_for('admin.toggle_suspend', user_id=user.id) }}" style="display:inline;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm {% if user.is_suspended %}btn-primary{% else %}btn-secondary{% endif %}">
-                    <i class="{% if user.is_suspended %}ri-user-follow-line{% else %}ri-user-forbid-line{% endif %}"></i>
+                    <i aria-hidden="true" class="{% if user.is_suspended %}ri-user-follow-line{% else %}ri-user-forbid-line{% endif %}"></i>
                     {{ 'Activate' if user.is_suspended else 'Suspend' }}
                 </button>
             </form>
             <form method="POST" action="{{ url_for('admin.toggle_admin', user_id=user.id) }}" style="display:inline;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm btn-secondary">
-                    <i class="ri-shield-user-line"></i> {{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}
+                    <i aria-hidden="true" class="ri-shield-user-line"></i> {{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}
                 </button>
             </form>
         </div>
@@ -49,7 +49,7 @@
     <!-- Badges & Goals -->
     <div>
         <div class="card" style="margin-bottom: var(--space-lg);">
-            <h3 class="card-title"><i class="ri-medal-line" style="color: var(--accent-400);"></i> Badges ({{ badges|length }})</h3>
+            <h3 class="card-title"><i aria-hidden="true" class="ri-medal-line" style="color: var(--accent-400);"></i> Badges ({{ badges|length }})</h3>
             {% if badges %}
             <div class="badges-grid" style="margin-top: var(--space-md);">
                 {% for badge in badges %}
@@ -60,7 +60,7 @@
         </div>
 
         <div class="card">
-            <h3 class="card-title"><i class="ri-focus-3-line" style="color: var(--primary-400);"></i> Goals ({{ goals|length }})</h3>
+            <h3 class="card-title"><i aria-hidden="true" class="ri-focus-3-line" style="color: var(--primary-400);"></i> Goals ({{ goals|length }})</h3>
             {% if goals %}
             {% for goal in goals %}
             <div class="goal-card" style="padding: var(--space-sm) var(--space-md);">
@@ -75,7 +75,7 @@
 
 <!-- Activity History -->
 <div class="card" style="margin-top: var(--space-xl);">
-    <div class="card-header"><h3 class="card-title"><i class="ri-file-list-3-line" style="color: var(--info-400);"></i> Activity History ({{ activities|length }})</h3></div>
+    <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-file-list-3-line" style="color: var(--info-400);"></i> Activity History ({{ activities|length }})</h3></div>
     {% if activities %}
     <div class="admin-table-wrapper">
         <table class="admin-table">

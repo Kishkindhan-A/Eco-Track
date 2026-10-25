@@ -4,7 +4,7 @@
 {% block content %}
 <div class="container">
     <div class="page-header animate-in">
-        <h1><i class="ri-trophy-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Leaderboard</span></h1>
+        <h1><i aria-hidden="true" class="ri-trophy-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Leaderboard</span></h1>
         <p>See how you rank among other eco champions.</p>
     </div>
 
@@ -13,9 +13,9 @@
         <table class="leaderboard-table">
             <thead>
                 <tr>
-                    <th><i class="ri-sort-number-asc"></i> Rank</th>
-                    <th><i class="ri-user-line"></i> User</th>
-                    <th><i class="ri-leaf-line"></i> Eco Points</th>
+                    <th><i aria-hidden="true" class="ri-sort-number-asc"></i> Rank</th>
+                    <th><i aria-hidden="true" class="ri-user-line"></i> User</th>
+                    <th><i aria-hidden="true" class="ri-leaf-line"></i> Eco Points</th>
                 </tr>
             </thead>
             <tbody>
@@ -23,11 +23,11 @@
                 <tr {% if user.id == current_user.id %}style="outline: 2px solid var(--primary-500); outline-offset: -2px; border-radius: var(--radius-md);"{% endif %}>
                     <td>
                         {% if loop.index == 1 %}
-                        <span class="rank-badge rank-1"><i class="ri-medal-fill"></i></span>
+                        <span class="rank-badge rank-1"><i aria-hidden="true" class="ri-medal-fill"></i></span>
                         {% elif loop.index == 2 %}
-                        <span class="rank-badge rank-2"><i class="ri-medal-fill"></i></span>
+                        <span class="rank-badge rank-2"><i aria-hidden="true" class="ri-medal-fill"></i></span>
                         {% elif loop.index == 3 %}
-                        <span class="rank-badge rank-3"><i class="ri-medal-fill"></i></span>
+                        <span class="rank-badge rank-3"><i aria-hidden="true" class="ri-medal-fill"></i></span>
                         {% else %}
                         <span class="rank-badge rank-other">{{ loop.index }}</span>
                         {% endif %}
@@ -55,7 +55,7 @@
         </table>
         {% else %}
         <div class="empty-state">
-            <div class="empty-icon"><i class="ri-trophy-line"></i></div>
+            <div class="empty-icon"><i aria-hidden="true" class="ri-trophy-line"></i></div>
             <p>No users on the leaderboard yet. Be the first!</p>
         </div>
         {% endif %}

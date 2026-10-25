@@ -33,3 +33,5 @@ Thumbs.db
 .local-credentials*
 .env.*
 !.env.example
+
+artifacts/

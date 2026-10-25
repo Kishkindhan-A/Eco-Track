@@ -23,6 +23,7 @@
     <!-- Main Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/refresh.css', v='20261025-2') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -35,48 +36,50 @@
                 <span class="logo-text">EcoTrack</span>
             </a>
 
-            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
                 <span></span><span></span><span></span>
             </button>
 
             <ul class="nav-links" id="nav-links">
                 <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
-                    <i class="ri-dashboard-3-line"></i> Dashboard
+                    <i aria-hidden="true" class="ri-dashboard-3-line"></i> Dashboard
                 </a></li>
                 <li><a href="{{ url_for('calculator') }}" class="nav-link {% if request.endpoint == 'calculator' %}active{% endif %}">
-                    <i class="ri-calculator-line"></i> Calculator
+                    <i aria-hidden="true" class="ri-calculator-line"></i> Calculator
                 </a></li>
                 <li><a href="{{ url_for('recommendations') }}" class="nav-link {% if request.endpoint == 'recommendations' %}active{% endif %}">
-                    <i class="ri-lightbulb-flash-line"></i> Tips
+                    <i aria-hidden="true" class="ri-lightbulb-flash-line"></i> Tips
                 </a></li>
                 <li><a href="{{ url_for('progress') }}" class="nav-link {% if request.endpoint == 'progress' %}active{% endif %}">
-                    <i class="ri-line-chart-line"></i> Progress
+                    <i aria-hidden="true" class="ri-line-chart-line"></i> Progress
                 </a></li>
                 <li><a href="{{ url_for('goals') }}" class="nav-link {% if request.endpoint == 'goals' %}active{% endif %}">
-                    <i class="ri-focus-3-line"></i> Goals
+                    <i aria-hidden="true" class="ri-focus-3-line"></i> Goals
                 </a></li>
                 <li><a href="{{ url_for('challenges') }}" class="nav-link {% if request.endpoint == 'challenges' %}active{% endif %}">
-                    <i class="ri-award-line"></i> Challenges
+                    <i aria-hidden="true" class="ri-award-line"></i> Challenges
                 </a></li>
                 <li><a href="{{ url_for('leaderboard') }}" class="nav-link {% if request.endpoint == 'leaderboard' %}active{% endif %}">
-                    <i class="ri-trophy-line"></i> Board
+                    <i aria-hidden="true" class="ri-trophy-line"></i> Board
                 </a></li>
             </ul>
 
             <div class="nav-user">
                 {% if current_user.is_admin %}
                 <a href="{{ url_for('admin.dashboard') }}" class="nav-admin-badge" title="Admin Portal">
-                    <i class="ri-shield-star-line"></i> Admin
+                    <i aria-hidden="true" class="ri-shield-star-line"></i> Admin
                 </a>
                 {% endif %}
                 <a href="{{ url_for('profile') }}" class="nav-profile" title="Profile">
                     <span class="profile-avatar">{{ current_user.username[0]|upper }}</span>
                     <span class="profile-points">{{ current_user.eco_points }} pts</span>
                 </a>
-                <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-logout" title="Logout"><i class="ri-shut-down-line"></i></button></form>
+                <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-logout" title="Logout" aria-label="Log out"><i aria-hidden="true" class="ri-shut-down-line"></i></button></form>
             </div>
         </div>
     </nav>
+    {% else %}
+    <header class="public-nav"><a class="wordmark" href="/">Eco<span>Track</span><span class="brand-dot"></span></a><nav aria-label="Public navigation"><a href="/#how-it-works">How it works</a><a href="/#explore">Explore</a><a href="/login">Sign in</a><a class="btn btn-primary" href="/register">Start tracking &rarr;</a></nav></header>
     {% endif %}
 
     <!-- Flash Messages -->
@@ -85,9 +88,9 @@
     <div class="flash-container">
         {% for category, message in messages %}
         <div class="flash flash-{{ category }}" onclick="this.remove()">
-            {% if category == 'success' %}<i class="ri-checkbox-circle-fill"></i>
-            {% elif category == 'error' %}<i class="ri-error-warning-fill"></i>
-            {% else %}<i class="ri-information-fill"></i>{% endif %}
+            {% if category == 'success' %}<i aria-hidden="true" class="ri-checkbox-circle-fill"></i>
+            {% elif category == 'error' %}<i aria-hidden="true" class="ri-error-warning-fill"></i>
+            {% else %}<i aria-hidden="true" class="ri-information-fill"></i>{% endif %}
             <span class="flash-text">{{ message }}</span>
             <span class="flash-close">&times;</span>
         </div>
@@ -104,11 +107,11 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <p><i class="ri-leaf-fill" style="color: var(--primary-400);"></i> EcoTrack &mdash; Making the planet greener, one step at a time.</p>
+            <p><i aria-hidden="true" class="ri-leaf-fill" style="color: var(--primary-400);"></i> EcoTrack &mdash; Making the planet greener, one step at a time.</p>
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='20261025-2') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

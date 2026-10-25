@@ -446,3 +446,10 @@ SMTP delivery and production hosting must be validated using the deployment prov
 Security resources:
 - Flask: https://flask.palletsprojects.com/en/stable/web-security/
 - OWASP Authentication: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+
+
+## Browser validation
+
+The refreshed UI includes a public commute estimator, responsive navigation, dashboard shortcuts, first-use chart prompts, password visibility controls, and a personal CSV export.
+Run `pip install playwright`, `python -m playwright install chromium`, and `python tests/browser_smoke.py`.
+The browser test launches a separate server on port 5001 with a temporary database; it never changes your local accounts or activity history. Screenshots are saved in the ignored `artifacts/` folder.

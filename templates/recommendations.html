@@ -4,13 +4,13 @@
 {% block content %}
 <div class="container">
     <div class="page-header animate-in">
-        <h1><i class="ri-lightbulb-flash-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Recommendations</span></h1>
+        <h1><i aria-hidden="true" class="ri-lightbulb-flash-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Recommendations</span></h1>
         <p>Personalized tips to reduce your carbon footprint based on your habits.</p>
     </div>
 
     {% if personalized %}
     <div class="rec-section animate-in">
-        <h2><i class="ri-focus-3-line" style="color: var(--primary-400);"></i> Tailored For You</h2>
+        <h2><i aria-hidden="true" class="ri-focus-3-line" style="color: var(--primary-400);"></i> Tailored For You</h2>
         <div class="rec-grid">
             {% for rec in personalized %}
             <div class="rec-card">
@@ -18,7 +18,7 @@
                 <h3>{{ rec.title }}</h3>
                 <p>{{ rec.description }}</p>
                 <div class="rec-meta">
-                    <span class="rec-savings"><i class="ri-leaf-line"></i> Save ~{{ rec.savings_kg }} kg CO₂/month</span>
+                    <span class="rec-savings"><i aria-hidden="true" class="ri-leaf-line"></i> Save ~{{ rec.savings_kg }} kg CO₂/month</span>
                     <span class="rec-difficulty {{ rec.difficulty }}">{{ rec.difficulty }}</span>
                 </div>
             </div>
@@ -28,21 +28,21 @@
     {% else %}
     <div class="card animate-in" style="margin-bottom: var(--space-2xl);">
         <div class="empty-state">
-            <div class="empty-icon"><i class="ri-bar-chart-grouped-line"></i></div>
+            <div class="empty-icon"><i aria-hidden="true" class="ri-bar-chart-grouped-line"></i></div>
             <p>Log more activities in the <a href="{{ url_for('calculator') }}">Calculator</a> to get personalized recommendations!</p>
         </div>
     </div>
     {% endif %}
 
     <div class="rec-section animate-in">
-        <h2><i class="ri-book-open-line" style="color: var(--info-400);"></i> All Recommendations</h2>
+        <h2><i aria-hidden="true" class="ri-book-open-line" style="color: var(--info-400);"></i> All Recommendations</h2>
 
         {% set cat_icons = {'transport': 'ri-car-line', 'electricity': 'ri-flashlight-line', 'food': 'ri-restaurant-line', 'waste': 'ri-delete-bin-line', 'shopping': 'ri-shopping-bag-line'} %}
 
         {% for category, recs in all_recommendations.items() %}
         <div style="margin-bottom: var(--space-xl);">
             <div class="category-header">
-                <h3><i class="{{ cat_icons.get(category, 'ri-leaf-line') }}" style="color: var(--primary-400);"></i> {{ category|capitalize }}</h3>
+                <h3><i aria-hidden="true" class="{{ cat_icons.get(category, 'ri-leaf-line') }}" style="color: var(--primary-400);"></i> {{ category|capitalize }}</h3>
             </div>
             <div class="rec-grid">
                 {% for rec in recs %}
@@ -51,7 +51,7 @@
                     <h3>{{ rec.title }}</h3>
                     <p>{{ rec.description }}</p>
                     <div class="rec-meta">
-                        <span class="rec-savings"><i class="ri-leaf-line"></i> Save ~{{ rec.savings_kg }} kg CO₂/month</span>
+                        <span class="rec-savings"><i aria-hidden="true" class="ri-leaf-line"></i> Save ~{{ rec.savings_kg }} kg CO₂/month</span>
                         <span class="rec-difficulty {{ rec.difficulty }}">{{ rec.difficulty }}</span>
                     </div>
                 </div>

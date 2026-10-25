@@ -4,7 +4,7 @@
 {% block content %}
 <div class="container">
     <div class="page-header animate-in">
-        <h1><i class="ri-trophy-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Challenges</span></h1>
+        <h1><i aria-hidden="true" class="ri-trophy-line" style="color: var(--accent-400);"></i> Eco <span class="text-gradient">Challenges</span></h1>
         <p>Participate in platform challenges, reduce emissions, and earn reward points!</p>
     </div>
 
@@ -12,14 +12,14 @@
     <div class="grid-2">
         <!-- Joined / My Challenges -->
         <div>
-            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-heart-pulse-line" style="color: var(--primary-400);"></i> My Active Challenges</h3>
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-heart-pulse-line" style="color: var(--primary-400);"></i> My Active Challenges</h3>
             
             {% if my_challenges %}
                 {% for ch, p in my_challenges %}
                 <div class="card animate-in" style="margin-bottom: var(--space-md);">
                     <div style="display: flex; gap: var(--space-md); align-items: flex-start;">
                         <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); padding: var(--space-sm); border-radius: var(--radius-md); font-size: 1.5rem; color: #818cf8; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
-                            <i class="{{ ch.icon }}"></i>
+                            <i aria-hidden="true" class="{{ ch.icon }}"></i>
                         </div>
                         <div style="flex: 1;">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-xs);">
@@ -48,12 +48,12 @@
                                 <form method="POST" action="{{ url_for('claim_challenge', ch_id=ch.id) }}">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-primary" style="background: linear-gradient(135deg, var(--primary-400), var(--primary-600)); box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);">
-                                        <i class="ri-gift-line"></i> Claim +{{ ch.reward_points }} Pts
+                                        <i aria-hidden="true" class="ri-gift-line"></i> Claim +{{ ch.reward_points }} Pts
                                     </button>
                                 </form>
                                 {% else %}
                                 <button class="btn btn-sm btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;">
-                                    <i class="ri-time-line"></i> In Progress
+                                    <i aria-hidden="true" class="ri-time-line"></i> In Progress
                                 </button>
                                 {% endif %}
                             </div>
@@ -64,7 +64,7 @@
             {% else %}
                 <div class="card">
                     <div class="empty-state">
-                        <div class="empty-icon"><i class="ri-gamepad-line"></i></div>
+                        <div class="empty-icon"><i aria-hidden="true" class="ri-gamepad-line"></i></div>
                         <p>No active joined challenges. Check available challenges on the right!</p>
                     </div>
                 </div>
@@ -73,14 +73,14 @@
 
         <!-- Available Challenges -->
         <div>
-            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-compass-3-line" style="color: var(--accent-400);"></i> Available Challenges</h3>
+            <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-compass-3-line" style="color: var(--accent-400);"></i> Available Challenges</h3>
             
             {% if available_challenges %}
                 {% for ch in available_challenges %}
                 <div class="card animate-in" style="margin-bottom: var(--space-md); border: 1px solid var(--border-subtle); transition: border-color 0.3s;">
                     <div style="display: flex; gap: var(--space-md); align-items: flex-start;">
                         <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); padding: var(--space-sm); border-radius: var(--radius-md); font-size: 1.5rem; color: var(--primary-400); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
-                            <i class="{{ ch.icon }}"></i>
+                            <i aria-hidden="true" class="{{ ch.icon }}"></i>
                         </div>
                         <div style="flex: 1;">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-xs);">
@@ -92,23 +92,23 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: var(--space-sm); flex-wrap: wrap; gap: var(--space-sm);">
                                 <div style="display: flex; flex-direction: column; gap: 2px;">
                                     <span style="font-size: 0.75rem; color: var(--text-tertiary);">
-                                        <i class="ri-calendar-line"></i> {{ ch.start_date.strftime('%d %b') }} - {{ ch.end_date.strftime('%d %b %Y') }}
+                                        <i aria-hidden="true" class="ri-calendar-line"></i> {{ ch.start_date.strftime('%d %b') }} - {{ ch.end_date.strftime('%d %b %Y') }}
                                     </span>
                                     {% if ch.target_value %}
                                     <span style="font-size: 0.75rem; color: var(--text-tertiary);">
-                                        <i class="ri-focus-3-line"></i> Target: {{ ch.target_value }} {{ ch.target_unit }}
+                                        <i aria-hidden="true" class="ri-focus-3-line"></i> Target: {{ ch.target_value }} {{ ch.target_unit }}
                                     </span>
                                     {% endif %}
                                 </div>
                                 
                                 <div style="display: flex; align-items: center; gap: var(--space-sm);">
                                     <span style="color: var(--accent-400); font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 4px;">
-                                        <i class="ri-copper-coin-line"></i> +{{ ch.reward_points }} Pts
+                                        <i aria-hidden="true" class="ri-copper-coin-line"></i> +{{ ch.reward_points }} Pts
                                     </span>
                                     <form method="POST" action="{{ url_for('join_challenge', ch_id=ch.id) }}">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn btn-sm btn-primary">
-                                            <i class="ri-add-line"></i> Join
+                                            <i aria-hidden="true" class="ri-add-line"></i> Join
                                         </button>
                                     </form>
                                 </div>
@@ -120,7 +120,7 @@
             {% else %}
                 <div class="card">
                     <div class="empty-state">
-                        <div class="empty-icon"><i class="ri-trophy-line"></i></div>
+                        <div class="empty-icon"><i aria-hidden="true" class="ri-trophy-line"></i></div>
                         <p>No new challenges available right now. Check back soon!</p>
                     </div>
                 </div>
@@ -130,20 +130,20 @@
 
     <!-- Claimed / Past Challenges -->
     <div style="margin-top: var(--space-xl);">
-        <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i class="ri-checkbox-circle-line" style="color: var(--primary-400);"></i> Completed Challenges History</h3>
+        <h3 class="card-title" style="margin-bottom: var(--space-lg);"><i aria-hidden="true" class="ri-checkbox-circle-line" style="color: var(--primary-400);"></i> Completed Challenges History</h3>
         
         {% if claimed_challenges %}
             <div class="grid-3">
                 {% for ch, cp in claimed_challenges %}
                 <div class="card animate-in" style="background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.3);">
                     <div style="display: flex; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-sm);">
-                        <div style="font-size: 1.5rem; color: var(--primary-400);"><i class="ri-medal-fill"></i></div>
+                        <div style="font-size: 1.5rem; color: var(--primary-400);"><i aria-hidden="true" class="ri-medal-fill"></i></div>
                         <h4 style="margin: 0; color: var(--text-primary);">{{ ch.title }}</h4>
                     </div>
                     <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: var(--space-md);">{{ ch.description }}</p>
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-tertiary);">
                         <span>Claimed: {{ cp.claimed_at.strftime('%d %b %Y') if cp.claimed_at else 'N/A' }}</span>
-                        <span style="color: var(--primary-400); font-weight: 600;"><i class="ri-copper-coin-line"></i> +{{ ch.reward_points }} Pts</span>
+                        <span style="color: var(--primary-400); font-weight: 600;"><i aria-hidden="true" class="ri-copper-coin-line"></i> +{{ ch.reward_points }} Pts</span>
                     </div>
                 </div>
                 {% endfor %}

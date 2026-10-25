@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-group-line"></i> User Management</h1>
+    <h1><i aria-hidden="true" class="ri-group-line"></i> User Management</h1>
     <p>{{ users.total }} users registered</p>
 </div>
 
@@ -11,11 +11,11 @@
 <div class="card" style="margin-bottom: var(--space-lg);">
     <form method="GET" action="{{ url_for('admin.users') }}" class="admin-search-form">
         <div class="admin-search-bar">
-            <i class="ri-search-line"></i>
+            <i aria-hidden="true" class="ri-search-line"></i>
             <input type="text" name="q" value="{{ search }}" placeholder="Search by username, email, or name..." class="form-input">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="ri-search-line"></i> Search</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i aria-hidden="true" class="ri-search-line"></i> Search</button>
             {% if search %}
-            <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm"><i class="ri-close-line"></i> Clear</a>
+            <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm"><i aria-hidden="true" class="ri-close-line"></i> Clear</a>
             {% endif %}
         </div>
     </form>
@@ -45,7 +45,7 @@
                             <div class="admin-user-avatar">{{ user.username[0]|upper }}</div>
                             <div>
                                 <strong>{{ user.full_name or user.username }}</strong>
-                                {% if user.is_admin %}<span class="status-badge badge-admin"><i class="ri-shield-star-line"></i> Admin</span>{% endif %}
+                                {% if user.is_admin %}<span class="status-badge badge-admin"><i aria-hidden="true" class="ri-shield-star-line"></i> Admin</span>{% endif %}
                                 <br><span style="color: var(--text-tertiary); font-size: 0.8rem;">@{{ user.username }}</span>
                             </div>
                         </div>
@@ -54,32 +54,32 @@
                     <td><span class="eco-points-badge">{{ user.eco_points }}</span></td>
                     <td>
                         {% if user.is_suspended %}
-                        <span class="status-badge badge-suspended"><i class="ri-forbid-line"></i> Suspended</span>
+                        <span class="status-badge badge-suspended"><i aria-hidden="true" class="ri-forbid-line"></i> Suspended</span>
                         {% elif user.is_verified %}
-                        <span class="status-badge badge-verified"><i class="ri-checkbox-circle-line"></i> Verified</span>
+                        <span class="status-badge badge-verified"><i aria-hidden="true" class="ri-checkbox-circle-line"></i> Verified</span>
                         {% else %}
-                        <span class="status-badge badge-pending"><i class="ri-time-line"></i> Pending</span>
+                        <span class="status-badge badge-pending"><i aria-hidden="true" class="ri-time-line"></i> Pending</span>
                         {% endif %}
                     </td>
                     <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
                     <td>
                         <div class="admin-actions">
-                            <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn-sm btn-secondary" title="View"><i class="ri-eye-line"></i></a>
+                            <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn-sm btn-secondary" title="View"><i aria-hidden="true" class="ri-eye-line"></i></a>
                             <form method="POST" action="{{ url_for('admin.toggle_suspend', user_id=user.id) }}" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-sm {% if user.is_suspended %}btn-primary{% else %}btn-secondary{% endif %}" title="{{ 'Activate' if user.is_suspended else 'Suspend' }}">
-                                    <i class="{% if user.is_suspended %}ri-user-follow-line{% else %}ri-user-forbid-line{% endif %}"></i>
+                                    <i aria-hidden="true" class="{% if user.is_suspended %}ri-user-follow-line{% else %}ri-user-forbid-line{% endif %}"></i>
                                 </button>
                             </form>
                             <form method="POST" action="{{ url_for('admin.toggle_admin', user_id=user.id) }}" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-sm btn-secondary" title="{{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}">
-                                    <i class="ri-shield-user-line"></i>
+                                    <i aria-hidden="true" class="ri-shield-user-line"></i>
                                 </button>
                             </form>
                             <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Delete user {{ user.username }}? This cannot be undone.')">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="ri-delete-bin-line"></i></button>
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i aria-hidden="true" class="ri-delete-bin-line"></i></button>
                             </form>
                         </div>
                     </td>
@@ -93,11 +93,11 @@
     {% if users.pages > 1 %}
     <div class="admin-pagination">
         {% if users.has_prev %}
-        <a href="{{ url_for('admin.users', page=users.prev_num, q=search) }}" class="btn btn-sm btn-secondary"><i class="ri-arrow-left-s-line"></i> Prev</a>
+        <a href="{{ url_for('admin.users', page=users.prev_num, q=search) }}" class="btn btn-sm btn-secondary"><i aria-hidden="true" class="ri-arrow-left-s-line"></i> Prev</a>
         {% endif %}
         <span style="color: var(--text-secondary);">Page {{ users.page }} of {{ users.pages }}</span>
         {% if users.has_next %}
-        <a href="{{ url_for('admin.users', page=users.next_num, q=search) }}" class="btn btn-sm btn-secondary">Next <i class="ri-arrow-right-s-line"></i></a>
+        <a href="{{ url_for('admin.users', page=users.next_num, q=search) }}" class="btn btn-sm btn-secondary">Next <i aria-hidden="true" class="ri-arrow-right-s-line"></i></a>
         {% endif %}
     </div>
     {% endif %}

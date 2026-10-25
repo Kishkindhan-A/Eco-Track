@@ -3,39 +3,39 @@
 
 {% block content %}
 <div class="admin-page-header">
-    <h1><i class="ri-dashboard-3-line"></i> Admin Dashboard</h1>
+    <h1><i aria-hidden="true" class="ri-dashboard-3-line"></i> Admin Dashboard</h1>
     <p>Platform overview and key metrics</p>
 </div>
 
 <!-- Stats Grid -->
 <div class="admin-stats-grid">
     <div class="admin-stat-card stat-blue">
-        <div class="admin-stat-icon"><i class="ri-group-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-group-line"></i></div>
         <div class="admin-stat-value">{{ total_users }}</div>
         <div class="admin-stat-label">Total Users</div>
     </div>
     <div class="admin-stat-card stat-green">
-        <div class="admin-stat-icon"><i class="ri-user-follow-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-user-follow-line"></i></div>
         <div class="admin-stat-value">{{ active_users }}</div>
         <div class="admin-stat-label">Active Users</div>
     </div>
     <div class="admin-stat-card stat-purple">
-        <div class="admin-stat-icon"><i class="ri-cloud-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-cloud-line"></i></div>
         <div class="admin-stat-value">{{ total_co2 }}</div>
         <div class="admin-stat-label">Total CO₂ (kg)</div>
     </div>
     <div class="admin-stat-card stat-amber">
-        <div class="admin-stat-icon"><i class="ri-user-star-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-user-star-line"></i></div>
         <div class="admin-stat-value">{{ avg_footprint }}</div>
         <div class="admin-stat-label">Avg CO₂/User</div>
     </div>
     <div class="admin-stat-card stat-teal">
-        <div class="admin-stat-icon"><i class="ri-mail-check-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-mail-check-line"></i></div>
         <div class="admin-stat-value">{{ verified_users }}</div>
         <div class="admin-stat-label">Verified Users</div>
     </div>
     <div class="admin-stat-card stat-rose">
-        <div class="admin-stat-icon"><i class="ri-file-list-3-line"></i></div>
+        <div class="admin-stat-icon"><i aria-hidden="true" class="ri-file-list-3-line"></i></div>
         <div class="admin-stat-value">{{ total_activities }}</div>
         <div class="admin-stat-label">Total Activities</div>
     </div>
@@ -44,23 +44,23 @@
 <!-- Charts -->
 <div class="grid-2" style="margin-top: var(--space-xl);">
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-line-chart-line" style="color: var(--info-400);"></i> User Growth (30 Days)</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-line-chart-line" style="color: var(--info-400);"></i> User Growth (30 Days)</h3></div>
         <div class="chart-container"><canvas id="growthChart"></canvas></div>
     </div>
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Emission Sources</h3></div>
+        <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-pie-chart-2-line" style="color: var(--accent-400);"></i> Emission Sources</h3></div>
         <div class="chart-container"><canvas id="catChart"></canvas></div>
     </div>
 </div>
 
 <div class="card" style="margin-top: var(--space-xl);">
-    <div class="card-header"><h3 class="card-title"><i class="ri-bar-chart-2-line" style="color: var(--primary-400);"></i> Daily Activity Count (7 Days)</h3></div>
+    <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-bar-chart-2-line" style="color: var(--primary-400);"></i> Daily Activity Count (7 Days)</h3></div>
     <div class="chart-container" style="height: 250px;"><canvas id="dailyChart"></canvas></div>
 </div>
 
 <!-- Recent Audit Logs -->
 <div class="card" style="margin-top: var(--space-xl);">
-    <div class="card-header"><h3 class="card-title"><i class="ri-history-line" style="color: var(--text-secondary);"></i> Recent Admin Actions</h3></div>
+    <div class="card-header"><h3 class="card-title"><i aria-hidden="true" class="ri-history-line" style="color: var(--text-secondary);"></i> Recent Admin Actions</h3></div>
     {% if recent_logs %}
     <div class="admin-table-wrapper">
         <table class="admin-table">

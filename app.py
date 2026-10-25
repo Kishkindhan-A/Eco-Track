@@ -183,7 +183,7 @@ def register_routes(app):
     def index():
         if current_user.is_authenticated:
             return redirect(url_for('dashboard'))
-        return render_template('index.html')
+        return render_template('index.html', transport_factors=get_emission_factors_json()['transport'])
 
     @app.route('/register', methods=['GET', 'POST'])
     def register():
@@ -853,6 +853,24 @@ def register_routes(app):
         return render_template('leaderboard.html', users=users)
 
     # ── API: Recent Activities ──
+
+    @app.route('/api/activities/export')
+    @login_required
+    def export_activities():
+        import csv
+        import io
+        from flask import Response
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['Date', 'Category', 'Activity', 'Quantity', 'Unit', 'CO2 kg', 'Notes'])
+        def safe_cell(value):
+            text = str(value or '')
+            return "'" + text if text.lstrip().startswith(('=', '+', '-', '@')) else text
+        for activity in Activity.query.filter_by(user_id=current_user.id).order_by(Activity.date.desc()).all():
+            writer.writerow([activity.date, safe_cell(activity.category), safe_cell(activity.activity_type),
+                             activity.value, safe_cell(activity.unit), activity.carbon_kg, safe_cell(activity.notes)])
+        return Response(output.getvalue(), mimetype='text/csv',
+                        headers={'Content-Disposition': 'attachment; filename=ecotrack-activities.csv'})
 
     @app.route('/api/activities/recent')
     @login_required

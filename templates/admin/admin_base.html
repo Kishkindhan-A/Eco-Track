@@ -11,6 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/refresh.css', v='20261025-2') }}">
     {% block head %}{% endblock %}
 </head>
 <body class="admin-body">
@@ -24,34 +25,34 @@
 
             <nav class="sidebar-nav">
                 <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
-                    <i class="ri-dashboard-3-line"></i> Dashboard
+                    <i aria-hidden="true" class="ri-dashboard-3-line"></i> Dashboard
                 </a>
                 <a href="{{ url_for('admin.users') }}" class="sidebar-link {% if request.endpoint in ['admin.users', 'admin.user_detail'] %}active{% endif %}">
-                    <i class="ri-group-line"></i> Users
+                    <i aria-hidden="true" class="ri-group-line"></i> Users
                 </a>
                 <a href="{{ url_for('admin.emission_factors') }}" class="sidebar-link {% if request.endpoint == 'admin.emission_factors' %}active{% endif %}">
-                    <i class="ri-flask-line"></i> Emission Factors
+                    <i aria-hidden="true" class="ri-flask-line"></i> Emission Factors
                 </a>
                 <a href="{{ url_for('admin.recommendations') }}" class="sidebar-link {% if request.endpoint == 'admin.recommendations' %}active{% endif %}">
-                    <i class="ri-lightbulb-flash-line"></i> Recommendations
+                    <i aria-hidden="true" class="ri-lightbulb-flash-line"></i> Recommendations
                 </a>
                 <a href="{{ url_for('admin.challenges') }}" class="sidebar-link {% if request.endpoint == 'admin.challenges' %}active{% endif %}">
-                    <i class="ri-trophy-line"></i> Challenges
+                    <i aria-hidden="true" class="ri-trophy-line"></i> Challenges
                 </a>
                 <a href="{{ url_for('admin.notifications') }}" class="sidebar-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}">
-                    <i class="ri-notification-3-line"></i> Notifications
+                    <i aria-hidden="true" class="ri-notification-3-line"></i> Notifications
                 </a>
                 <a href="{{ url_for('admin.analytics') }}" class="sidebar-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
-                    <i class="ri-bar-chart-grouped-line"></i> Analytics
+                    <i aria-hidden="true" class="ri-bar-chart-grouped-line"></i> Analytics
                 </a>
             </nav>
 
             <div class="sidebar-footer">
                 <a href="{{ url_for('dashboard') }}" class="sidebar-link sidebar-back">
-                    <i class="ri-arrow-left-line"></i> User Portal
+                    <i aria-hidden="true" class="ri-arrow-left-line"></i> User Portal
                 </a>
                 <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="sidebar-link sidebar-logout">
-                    <i class="ri-shut-down-line"></i> Logout
+                    <i aria-hidden="true" class="ri-shut-down-line"></i> Logout
                 </button></form>
             </div>
         </aside>
@@ -60,10 +61,10 @@
         <div class="admin-main">
             <header class="admin-topbar">
                 <button class="admin-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
-                    <i class="ri-menu-line"></i>
+                    <i aria-hidden="true" class="ri-menu-line"></i>
                 </button>
                 <div class="admin-topbar-user">
-                    <span class="admin-user-name"><i class="ri-shield-user-line"></i> {{ current_user.username }}</span>
+                    <span class="admin-user-name"><i aria-hidden="true" class="ri-shield-user-line"></i> {{ current_user.username }}</span>
                 </div>
             </header>
 
@@ -73,9 +74,9 @@
             <div class="flash-container" style="position: relative; top: 0; right: 0; max-width: 100%; margin-bottom: var(--space-md);">
                 {% for category, message in messages %}
                 <div class="flash flash-{{ category }}" onclick="this.remove()">
-                    {% if category == 'success' %}<i class="ri-checkbox-circle-fill"></i>
-                    {% elif category == 'error' %}<i class="ri-error-warning-fill"></i>
-                    {% else %}<i class="ri-information-fill"></i>{% endif %}
+                    {% if category == 'success' %}<i aria-hidden="true" class="ri-checkbox-circle-fill"></i>
+                    {% elif category == 'error' %}<i aria-hidden="true" class="ri-error-warning-fill"></i>
+                    {% else %}<i aria-hidden="true" class="ri-information-fill"></i>{% endif %}
                     <span class="flash-text">{{ message }}</span>
                     <span class="flash-close">&times;</span>
                 </div>
