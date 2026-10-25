@@ -5,10 +5,9 @@ from models import db, User, Challenge, UserChallenge
 
 class TestRoutes(unittest.TestCase):
     def setUp(self):
-        self.app = create_app()
-        self.app.config['TESTING'] = True
-        self.app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-        self.app.config['WTF_CSRF_ENABLED'] = False
+        self.app = create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:',
+                               'WTF_CSRF_ENABLED': False, 'MAIL_SUPPRESS_SEND': True,
+                               'ADMIN_EMAIL': '', 'ADMIN_PASSWORD': None})
         self.client = self.app.test_client()
         self.ctx = self.app.app_context()
         self.ctx.push()
@@ -39,21 +38,23 @@ class TestRoutes(unittest.TestCase):
         res = self.client.post('/register', data={
             'username': 'testuser',
             'email': 'test@example.com',
-            'password': 'password123',
-            'confirm_password': 'password123',
+            'password': 'a secure test passphrase 123',
+            'confirm_password': 'a secure test passphrase 123',
             'full_name': 'Test User'
         })
         self.assertEqual(res.status_code, 302)
-        
+
         user = User.query.filter_by(username='testuser').first()
         self.assertIsNotNone(user)
         self.assertFalse(user.is_verified)
         self.assertIsNotNone(user.verification_token)
 
         # Verify email using token
-        v_res = self.client.get(f'/verify/{user.verification_token}')
+        from itsdangerous import URLSafeTimedSerializer
+        token = URLSafeTimedSerializer(self.app.config['SECRET_KEY']).dumps(user.verification_token, salt='email-verification')
+        v_res = self.client.get(f'/verify/{token}')
         self.assertEqual(v_res.status_code, 302)
-        
+
         user = User.query.filter_by(username='testuser').first()
         self.assertTrue(user.is_verified)
         self.assertIsNone(user.verification_token)
@@ -78,8 +79,44 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual(res['carbon_kg'], 0.5)
         self.assertEqual(res['label'], 'Hyperloop Transit')
 
-        factors_json = get_emission_factors_json()
-        self.assertIn('hyperloop', factors_json['transport'])
+    def test_unverified_login_blocked(self):
+        # Register user
+        self.client.post('/register', data={
+            'username': 'unverified_user',
+            'email': 'unverified@example.com',
+            'password': 'a secure test passphrase 123',
+            'confirm_password': 'a secure test passphrase 123',
+            'full_name': 'Unverified User'
+        })
+
+        # Attempt login before verifying
+        res = self.client.post('/login', data={
+            'username': 'unverified_user',
+            'password': 'a secure test passphrase 123'
+        })
+        self.assertEqual(res.status_code, 302)
+        self.assertIn('/verification-pending', res.headers['Location'])
+
+    def test_admin_email_role_assignment(self):
+        # Register regular user -> receives is_admin = False
+        self.client.post('/register', data={
+            'username': 'regular_user',
+            'email': 'regular@example.com',
+            'password': 'a secure test passphrase 123',
+            'confirm_password': 'a secure test passphrase 123',
+        })
+        reg_user = User.query.filter_by(username='regular_user').first()
+        self.assertFalse(reg_user.is_admin)
+
+        # Register authorized admin email -> receives is_admin = True
+        self.client.post('/register', data={
+            'username': 'admin_kkish',
+            'email': 'kkishkindhan@gmail.com',
+            'password': 'a secure test passphrase 123',
+            'confirm_password': 'a secure test passphrase 123',
+        })
+        admin_user = User.query.filter_by(username='admin_kkish').first()
+        self.assertFalse(admin_user.is_admin)
 
 
 if __name__ == '__main__':

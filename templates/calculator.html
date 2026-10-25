@@ -96,7 +96,7 @@
 
 {% block scripts %}
 <script>
-const FACTORS = {{ factors|safe }};
+const FACTORS = JSON.parse({{ factors|tojson }});
 const CATEGORY_ICONS = {
     transport: '<i class="ri-car-line"></i>',
     electricity: '<i class="ri-flashlight-line"></i>',
@@ -172,7 +172,7 @@ document.getElementById('calc-form').addEventListener('submit', async (e) => {
     try {
         const response = await fetch('/api/calculate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
             body: JSON.stringify({ category: currentCategory, activity_type: activityType, value, date: actDate, notes })
         });
         const data = await response.json();
@@ -205,13 +205,14 @@ async function loadRecentActivities() {
             list.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ri-edit-line"></i></div><p>No activities logged yet. Start tracking!</p></div>`;
             return;
         }
+        const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         list.innerHTML = activities.map(a => `
             <div class="activity-item" id="activity-${a.id}">
                 <div class="activity-info">
                     <span class="activity-category-icon">${CATEGORY_ICONS[a.category] || '<i class="ri-pushpin-line"></i>'}</span>
                     <div class="activity-details">
-                        <h4>${a.activity_type.replace(/_/g, ' ')}</h4>
-                        <p>${a.value} ${a.unit} • ${a.date}${a.notes ? ' • ' + a.notes : ''}</p>
+                        <h4>${escapeHTML(a.activity_type.replace(/_/g, ' '))}</h4>
+                        <p>${a.value} ${escapeHTML(a.unit)} • ${escapeHTML(a.date)}${a.notes ? ' • ' + escapeHTML(a.notes) : ''}</p>
                     </div>
                 </div>
                 <span class="activity-carbon">${a.carbon_kg.toFixed(2)} kg</span>
@@ -224,7 +225,7 @@ async function loadRecentActivities() {
 async function deleteActivity(id) {
     if (!confirm('Delete this activity?')) return;
     try {
-        const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' });
+        const response = await fetch(`/api/activities/${id}`, { method: 'DELETE', headers: { 'X-CSRFToken': '{{ csrf_token() }}' } });
         if (response.ok) document.getElementById(`activity-${id}`)?.remove();
     } catch (err) { alert('Failed to delete activity.'); }
 }

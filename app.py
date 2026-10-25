@@ -3,6 +3,9 @@ Carbon Footprint Tracker - Main Flask Application
 """
 
 import json
+import math
+from urllib.parse import urlsplit
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from datetime import datetime, date, timedelta, timezone
 from functools import wraps
 
@@ -29,9 +32,12 @@ mail = Mail()
 
 # ─── App Factory ─────────────────────────────────────────────────────────────────
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    if test_config:
+        app.config.update(test_config)
 
     # Initialize extensions
     db.init_app(app)
@@ -60,6 +66,8 @@ def create_app():
     app.register_blueprint(admin_bp)
 
     register_routes(app)
+    from security import configure_security
+    configure_security(app)
     return app
 
 
@@ -101,16 +109,18 @@ def seed_emission_factors():
 
 
 def seed_admin_user():
-    """Create a default admin user if none exists."""
-    if not User.query.filter_by(is_admin=True).first():
-        admin = User(
-            username='admin',
-            email='admin@ecotrack.com',
-            full_name='EcoTrack Admin',
-            is_admin=True,
-            is_verified=True,
-        )
-        admin.set_password('admin123')
+    """Provision an administrator only from explicit private configuration."""
+    from flask import current_app
+    email = current_app.config.get('ADMIN_EMAIL')
+    password = current_app.config.get('ADMIN_PASSWORD')
+    if not email or not password:
+        return
+    if len(password) < 15:
+        raise RuntimeError('ADMIN_PASSWORD must contain at least 15 characters')
+    if not User.query.filter_by(email=email).first():
+        admin = User(username=current_app.config.get('ADMIN_USERNAME', 'admin'),
+                     email=email, full_name='EcoTrack Admin', is_admin=True, is_verified=True)
+        admin.set_password(password)
         db.session.add(admin)
         db.session.commit()
 
@@ -182,7 +192,7 @@ def register_routes(app):
 
         if request.method == 'POST':
             username = request.form.get('username', '').strip()
-            email = request.form.get('email', '').strip()
+            email = request.form.get('email', '').strip().lower()
             password = request.form.get('password', '')
             confirm = request.form.get('confirm_password', '')
             full_name = request.form.get('full_name', '').strip()
@@ -190,25 +200,43 @@ def register_routes(app):
             errors = []
             if not username or len(username) < 3:
                 errors.append('Username must be at least 3 characters.')
+
+            # Validate email syntax
             if not email or '@' not in email:
-                errors.append('Please provide a valid email.')
-            if not password or len(password) < 6:
-                errors.append('Password must be at least 6 characters.')
+                errors.append('Please provide a valid email address.')
+            else:
+                try:
+                    from email_validator import validate_email, EmailNotValidError
+                    valid = validate_email(email, check_deliverability=False)
+                    email = valid.normalized
+                except EmailNotValidError as e:
+                    errors.append(f'Invalid email address: {str(e)}')
+
+            if not 15 <= len(password) <= 128:
+                errors.append('Password must contain 15 to 128 characters.')
             if password != confirm:
                 errors.append('Passwords do not match.')
             if User.query.filter_by(username=username).first():
                 errors.append('Username already taken.')
             if User.query.filter_by(email=email).first():
-                errors.append('Email already registered.')
+                errors.append('Email address already registered.')
 
             if errors:
                 for e in errors:
                     flash(e, 'error')
                 return render_template('register.html')
 
-            user = User(username=username, email=email, full_name=full_name)
+            user_is_admin = False
+
+            user = User(
+                username=username,
+                email=email,
+                full_name=full_name,
+                is_admin=user_is_admin,
+                is_verified=False
+            )
             user.set_password(password)
-            token = user.generate_verification_token()
+            token = URLSafeTimedSerializer(app.config['SECRET_KEY']).dumps(user.generate_verification_token(), salt='email-verification')
             db.session.add(user)
             db.session.commit()
 
@@ -227,7 +255,7 @@ def register_routes(app):
                 flash('Account created! Please check your email to verify your account. 📧', 'success')
             except Exception as e:
                 app.logger.error(f'Failed to send verification email: {e}')
-                flash('Account created! (Verification email queued or click direct link below).', 'info')
+                flash('Account created! Please verify your email using the link sent to your inbox.', 'info')
 
             return redirect(url_for('verification_pending', email=email))
 
@@ -236,7 +264,11 @@ def register_routes(app):
     @app.route('/verify/<token>')
     def verify_email(token):
         """Verify user email via the token link sent to their inbox."""
-        user = User.query.filter_by(verification_token=token).first()
+        try:
+            nonce = URLSafeTimedSerializer(app.config['SECRET_KEY']).loads(token, salt='email-verification', max_age=3600)
+        except (BadSignature, SignatureExpired):
+            nonce = None
+        user = User.query.filter_by(verification_token=nonce).first() if nonce else None
 
         if not user:
             flash('Invalid or expired verification link.', 'error')
@@ -268,16 +300,16 @@ def register_routes(app):
         """Show a page telling the user to check their email."""
         email = request.args.get('email', '')
         dev_token = None
-        if email:
+        if email and app.config.get('ALLOW_LOCAL_VERIFICATION') and not app.config.get('PRODUCTION'):
             user = User.query.filter_by(email=email).first()
             if user and not user.is_verified:
-                dev_token = user.verification_token
+                dev_token = URLSafeTimedSerializer(app.config['SECRET_KEY']).dumps(user.verification_token, salt='email-verification')
         return render_template('verification_pending.html', email=email, dev_token=dev_token)
 
     @app.route('/resend-verification', methods=['POST'])
     def resend_verification():
         """Resend the verification email."""
-        email = request.form.get('email', '').strip()
+        email = request.form.get('email', '').strip().lower()
         user = User.query.filter_by(email=email).first()
 
         if not user:
@@ -289,7 +321,7 @@ def register_routes(app):
             return redirect(url_for('login'))
 
         # Generate a new token and resend
-        token = user.generate_verification_token()
+        token = URLSafeTimedSerializer(app.config['SECRET_KEY']).dumps(user.generate_verification_token(), salt='email-verification')
         db.session.commit()
 
         try:
@@ -317,31 +349,37 @@ def register_routes(app):
             return redirect(url_for('dashboard'))
 
         if request.method == 'POST':
-            username = request.form.get('username', '').strip()
+            login_id = request.form.get('username', '').strip()
             password = request.form.get('password', '')
 
-            user = User.query.filter_by(username=username).first()
+            # Check by username or email
+            user = User.query.filter(
+                (User.username == login_id) | (User.email == login_id)
+            ).first()
 
             if not user or not user.check_password(password):
-                flash('Invalid username or password.', 'error')
+                flash('Invalid username/email or password.', 'error')
                 return render_template('login.html')
 
             if user.is_suspended:
-                flash('Your account has been suspended. Contact support.', 'error')
+                flash('Your account has been suspended. Please contact support.', 'error')
                 return render_template('login.html')
 
             if not user.is_verified:
-                flash('Please verify your email before logging in.', 'error')
+                flash('Please verify your email before logging in. Check your inbox for the verification link.', 'error')
                 return redirect(url_for('verification_pending', email=user.email))
 
-            login_user(user, remember=True)
+            session.clear()
+            login_user(user, remember=False)
             flash('Welcome back! 🌿', 'success')
             next_page = request.args.get('next')
-            return redirect(next_page or url_for('dashboard'))
+            parsed = urlsplit(next_page or '')
+            safe = next_page and next_page.startswith('/') and not next_page.startswith('//') and not parsed.netloc and not parsed.scheme and '\\' not in next_page
+            return redirect(next_page if safe else url_for('dashboard'))
 
         return render_template('login.html')
 
-    @app.route('/logout')
+    @app.route('/logout', methods=['POST'])
     @login_required
     def logout():
         logout_user()
@@ -440,13 +478,20 @@ def register_routes(app):
         return render_template('calculator.html', factors=json.dumps(factors))
 
     @app.route('/api/calculate', methods=['POST'])
-    @csrf.exempt
     @login_required
     def api_calculate():
-        data = request.get_json()
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(error='Expected a JSON object'), 400
         category = data.get('category', '')
         activity_type = data.get('activity_type', '')
-        value = float(data.get('value', 0))
+        try:
+            value = float(data.get('value', 0))
+            if not math.isfinite(value) or not 0 <= value <= 1000000:
+                raise ValueError()
+            date.fromisoformat(data.get('date', date.today().isoformat()))
+        except (ValueError, TypeError):
+            return jsonify(error='Enter a valid date and a finite value from 0 to 1000000'), 400
         activity_date = data.get('date', date.today().isoformat())
 
         try:
@@ -491,7 +536,7 @@ def register_routes(app):
         if hasattr(record, cat_field):
             current_val = getattr(record, cat_field) or 0.0
             setattr(record, cat_field, current_val + result['carbon_kg'])
-        
+
         record.total_kg = (
             (record.transport_kg or 0.0) +
             (record.electricity_kg or 0.0) +
@@ -604,8 +649,14 @@ def register_routes(app):
     def goals():
         if request.method == 'POST':
             title = request.form.get('title', '').strip()
-            target = float(request.form.get('target_reduction', 0))
-            duration_days = int(request.form.get('duration_days', 30))
+            try:
+                target = float(request.form.get('target_reduction', 0))
+                duration_days = int(request.form.get('duration_days', 30))
+                if not math.isfinite(target) or not 0 < target <= 1000000 or not 1 <= duration_days <= 3650:
+                    raise ValueError()
+            except (ValueError, TypeError):
+                flash('Enter a valid target and duration from 1 to 3650 days.', 'error')
+                return redirect(url_for('goals'))
 
             if title and target > 0:
                 goal = Goal(
@@ -628,7 +679,6 @@ def register_routes(app):
         return render_template('goals.html', goals=user_goals)
 
     @app.route('/api/goals/<int:goal_id>/complete', methods=['POST'])
-    @csrf.exempt
     @login_required
     def complete_goal(goal_id):
         goal = Goal.query.filter_by(id=goal_id, user_id=current_user.id).first()
@@ -823,7 +873,6 @@ def register_routes(app):
     # ── API: Delete Activity ──
 
     @app.route('/api/activities/<int:activity_id>', methods=['DELETE'])
-    @csrf.exempt
     @login_required
     def api_delete_activity(activity_id):
         activity = Activity.query.filter_by(
@@ -914,4 +963,4 @@ def check_and_award_badges(user):
 app = create_app()
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)

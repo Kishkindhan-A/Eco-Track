@@ -123,10 +123,10 @@
     new Chart(weeklyCtx, {
         type: 'bar',
         data: {
-            labels: {{ weekly_labels|safe }},
+            labels: JSON.parse({{ weekly_labels|tojson }}),
             datasets: [{
                 label: 'CO₂ (kg)',
-                data: {{ weekly_data|safe }},
+                data: JSON.parse({{ weekly_data|tojson }}),
                 backgroundColor: 'rgba(16, 185, 129, 0.3)',
                 borderColor: 'rgba(16, 185, 129, 0.8)',
                 borderWidth: 2,
@@ -145,7 +145,7 @@
         }
     });
 
-    const catData = {{ category_data|safe }};
+    const catData = JSON.parse({{ category_data|tojson }});
     const catCtx = document.getElementById('categoryChart').getContext('2d');
     new Chart(catCtx, {
         type: 'doughnut',

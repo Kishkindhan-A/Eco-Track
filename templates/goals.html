@@ -112,7 +112,7 @@ function fillGoal(title, target) {
 async function completeGoal(goalId) {
     if (!confirm('Mark this goal as completed?')) return;
     try {
-        const response = await fetch(`/api/goals/${goalId}/complete`, { method: 'POST' });
+        const response = await fetch(`/api/goals/${goalId}/complete`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token() }}' } });
         const data = await response.json();
         if (data.success) location.reload();
     } catch (err) { alert('Failed to update goal.'); }

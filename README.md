@@ -238,7 +238,7 @@ The app will be running at **http://127.0.0.1:5000**
 | Field | Value |
 |-------|-------|
 | Username | `admin` |
-| Password | `admin123` |
+| Password | Set privately using `python manage.py create-admin --email you@example.com` |
 
 > ⚠️ **Change the admin password after first login in production.**
 
@@ -417,3 +417,32 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 <p align="center">
   <strong>🌿 EcoTrack — Making the planet greener, one step at a time.</strong>
 </p>
+
+
+## Secure setup
+
+Use Python 3.12+ and a virtual environment, then `pip install -r requirements.txt`.
+Copy `.env.example` to `.env`, generate a secret with `python -c "import secrets; print(secrets.token_hex(32))"`, and configure SMTP before accepting registrations.
+Start locally with `python -m flask --app app run --port 5000`.
+Create your administrator with `python manage.py create-admin --email you@example.com`.
+Recover a password locally with `python manage.py reset-password --email you@example.com`.
+Both commands prompt privately for the new password. No default administrator is created.
+An existing administrator must grant admin roles; registration never grants privileges by email address.
+
+For production, set `APP_ENV=production`, a random `SECRET_KEY`, `DATABASE_URL`, and working `MAIL_USERNAME` / `MAIL_PASSWORD`.
+Serve over HTTPS with Gunicorn on Linux. Secure cookies require HTTPS.
+Optional `ADMIN_EMAIL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` bootstrap a new administrator once; remove the password from the environment after provisioning.
+Never commit `.env`, databases, `.local-secret`, or `.local-credentials*`.
+Local verification links are disabled by default; `ALLOW_LOCAL_VERIFICATION=true` enables them only outside production.
+Verification links expire after one hour and can be used only once.
+
+Run all checks with `python -m unittest discover -s tests -v` and `pip-audit -r requirements.txt`.
+CI runs both on pushes and pull requests. Back up the database before upgrades.
+Rate limiting uses the shared SQL database and allows 20 authentication requests per IP or identifier per 15 minutes.
+At larger scale use a dedicated distributed limiter and configure trusted reverse proxies carefully.
+The CSP retains inline script/style support for the existing templates; nonce-based CSP and MFA are future hardening work.
+SMTP delivery and production hosting must be validated using the deployment provider's credentials.
+
+Security resources:
+- Flask: https://flask.palletsprojects.com/en/stable/web-security/
+- OWASP Authentication: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html

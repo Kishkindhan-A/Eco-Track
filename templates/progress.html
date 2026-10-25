@@ -58,18 +58,18 @@
 
     new Chart(document.getElementById('monthlyChart').getContext('2d'), {
         type: 'line',
-        data: { labels: {{ monthly_labels|safe }}, datasets: [{ label: 'Daily CO₂ (kg)', data: {{ monthly_data|safe }}, backgroundColor: chartColors.green.bg, borderColor: chartColors.green.border, borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6 }] },
+        data: { labels: JSON.parse({{ monthly_labels|tojson }}), datasets: [{ label: 'Daily CO₂ (kg)', data: JSON.parse({{ monthly_data|tojson }}), backgroundColor: chartColors.green.bg, borderColor: chartColors.green.border, borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6 }] },
         options: { ...defaultOpts, plugins: { legend: { display: false } } }
     });
 
     new Chart(document.getElementById('weeklyAggChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: {{ weekly_labels|safe }}, datasets: [{ label: 'Weekly CO₂ (kg)', data: {{ weekly_data|safe }}, backgroundColor: chartColors.blue.bg, borderColor: chartColors.blue.border, borderWidth: 2, borderRadius: 6 }] },
+        data: { labels: JSON.parse({{ weekly_labels|tojson }}), datasets: [{ label: 'Weekly CO₂ (kg)', data: JSON.parse({{ weekly_data|tojson }}), backgroundColor: chartColors.blue.bg, borderColor: chartColors.blue.border, borderWidth: 2, borderRadius: 6 }] },
         options: { ...defaultOpts, plugins: { legend: { display: false } } }
     });
 
-    const catTrend = {{ category_trend|safe }};
-    const trendLabels = {{ trend_labels|safe }};
+    const catTrend = JSON.parse({{ category_trend|tojson }});
+    const trendLabels = JSON.parse({{ trend_labels|tojson }});
     new Chart(document.getElementById('categoryTrendChart').getContext('2d'), {
         type: 'line',
         data: { labels: trendLabels, datasets: [

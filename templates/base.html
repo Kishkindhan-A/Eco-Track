@@ -73,7 +73,7 @@
                     <span class="profile-avatar">{{ current_user.username[0]|upper }}</span>
                     <span class="profile-points">{{ current_user.eco_points }} pts</span>
                 </a>
-                <a href="{{ url_for('logout') }}" class="nav-logout" title="Logout"><i class="ri-shut-down-line"></i></a>
+                <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-logout" title="Logout"><i class="ri-shut-down-line"></i></button></form>
             </div>
         </div>
     </nav>

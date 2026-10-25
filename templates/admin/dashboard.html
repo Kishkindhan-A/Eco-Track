@@ -95,14 +95,14 @@ const chartOpts = {
 };
 
 new Chart(document.getElementById('growthChart'), {
-    type: 'line', data: { labels: {{ growth_labels|safe }}, datasets: [{
-        label: 'Users', data: {{ growth_data|safe }},
+    type: 'line', data: { labels: JSON.parse({{ growth_labels|tojson }}), datasets: [{
+        label: 'Users', data: JSON.parse({{ growth_data|tojson }}),
         borderColor: 'rgba(59,130,246,0.8)', backgroundColor: 'rgba(59,130,246,0.15)',
         borderWidth: 2, fill: true, tension: 0.4, pointRadius: 1
     }] }, options: chartOpts
 });
 
-const catData = {{ cat_totals|safe }};
+const catData = JSON.parse({{ cat_totals|tojson }});
 new Chart(document.getElementById('catChart'), {
     type: 'doughnut', data: {
         labels: ['Transport','Electricity','Food','Waste','Shopping'],
@@ -114,8 +114,8 @@ new Chart(document.getElementById('catChart'), {
 });
 
 new Chart(document.getElementById('dailyChart'), {
-    type: 'bar', data: { labels: {{ daily_labels|safe }}, datasets: [{
-        label: 'Activities', data: {{ daily_data|safe }},
+    type: 'bar', data: { labels: JSON.parse({{ daily_labels|tojson }}), datasets: [{
+        label: 'Activities', data: JSON.parse({{ daily_data|tojson }}),
         backgroundColor: 'rgba(16,185,129,0.3)', borderColor: 'rgba(16,185,129,0.8)',
         borderWidth: 2, borderRadius: 6
     }] }, options: chartOpts

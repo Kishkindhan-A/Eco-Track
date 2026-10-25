@@ -80,22 +80,22 @@ const chartOpts = {
 };
 
 new Chart(document.getElementById('signupChart'), {
-    type: 'bar', data: { labels: {{ signup_labels|safe }}, datasets: [{
-        label: 'Signups', data: {{ signup_data|safe }},
+    type: 'bar', data: { labels: JSON.parse({{ signup_labels|tojson }}), datasets: [{
+        label: 'Signups', data: JSON.parse({{ signup_data|tojson }}),
         backgroundColor: 'rgba(59,130,246,0.3)', borderColor: 'rgba(59,130,246,0.8)',
         borderWidth: 2, borderRadius: 4
     }] }, options: { ...chartOpts, scales: { ...chartOpts.scales, x: { ...chartOpts.scales.x, ticks: { color: '#64748b', maxTicksLimit: 15, maxRotation: 45 } } } }
 });
 
 new Chart(document.getElementById('topUsersChart'), {
-    type: 'bar', data: { labels: {{ top_labels|safe }}, datasets: [{
-        label: 'Eco Points', data: {{ top_points|safe }},
+    type: 'bar', data: { labels: JSON.parse({{ top_labels|tojson }}), datasets: [{
+        label: 'Eco Points', data: JSON.parse({{ top_points|tojson }}),
         backgroundColor: 'rgba(245,158,11,0.3)', borderColor: 'rgba(245,158,11,0.8)',
         borderWidth: 2, borderRadius: 6
     }] }, options: { ...chartOpts, indexAxis: 'y' }
 });
 
-const catD = {{ cat_totals|safe }};
+const catD = JSON.parse({{ cat_totals|tojson }});
 new Chart(document.getElementById('catPieChart'), {
     type: 'doughnut', data: {
         labels: ['Transport','Electricity','Food','Waste','Shopping'],
@@ -107,8 +107,8 @@ new Chart(document.getElementById('catPieChart'), {
 });
 
 new Chart(document.getElementById('weeklyCO2Chart'), {
-    type: 'line', data: { labels: {{ weekly_co2_labels|safe }}, datasets: [{
-        label: 'CO₂ (kg)', data: {{ weekly_co2_data|safe }},
+    type: 'line', data: { labels: JSON.parse({{ weekly_co2_labels|tojson }}), datasets: [{
+        label: 'CO₂ (kg)', data: JSON.parse({{ weekly_co2_data|tojson }}),
         borderColor: 'rgba(16,185,129,0.8)', backgroundColor: 'rgba(16,185,129,0.15)',
         borderWidth: 2, fill: true, tension: 0.4
     }] }, options: chartOpts

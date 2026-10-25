@@ -22,12 +22,12 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 # ─── Admin Required Decorator ────────────────────────────────────────────────
 
 def admin_required(f):
-    """Ensure the current user is an admin."""
+    """Ensure the current user is an authorized admin with an approved admin email."""
     @wraps(f)
     @login_required
     def decorated(*args, **kwargs):
-        if not current_user.is_admin:
-            flash('Access denied. Admin privileges required.', 'error')
+        if not (current_user.is_admin and current_user.is_verified and not current_user.is_suspended):
+            flash('Access denied. Only authorized admin emails can access the Admin Portal.', 'error')
             return redirect(url_for('dashboard'))
         return f(*args, **kwargs)
     return decorated
@@ -339,7 +339,7 @@ def edit_challenge(ch_id):
     target_val_raw = request.form.get('target_value', '').strip()
     ch.target_value = float(target_val_raw) if target_val_raw else None
     ch.target_unit = request.form.get('target_unit', ch.target_unit)
-    
+
     reward_pts_raw = request.form.get('reward_points', '').strip()
     if reward_pts_raw:
         ch.reward_points = int(reward_pts_raw)
